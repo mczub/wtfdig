@@ -9,63 +9,102 @@ const p1: PhaseStrats[] = [
     mechs: [
       {
         mechanic: 'Pull',
-        action: 'MT pulls Garuda Center facing North\nParty South, OT + Healers East',
+        action: {
+          naur: 'MT pulls Garuda Center facing North\nParty South, OT + Healers East',
+          lpdu: 'MT holds Garuda North facing North\nParty South, Healers behind OT to bait Mistral South'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Pull Garuda Center, face boss North',
+            description: {
+              naur: 'Pull Garuda Center, face boss North',
+              lpdu: 'Hold Garuda North, face boss North'
+            },
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(50, 42.8, 7)
+            mask: {
+              naur: getCircleMaskUrl(50, 42.8, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Stand East with Healers\nPosition to intercept line AOE',
+            description: {
+              naur: 'Stand East with Healers\nPosition to intercept line AOE',
+              lpdu: 'Stand South behind Garuda, in front of Healers\nPosition to intercept line AOE'
+            },
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(66.8, 49.6, 7)
+            mask: {
+              naur: getCircleMaskUrl(66.8, 49.6, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Stand East behind OT',
+            description: {
+              naur: 'Stand East behind OT',
+              lpdu: 'Stand South behind OT + party to bait Mistral South'
+            },
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(74.2, 49.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(74.2, 49.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Stand East behind OT',
+            description: {
+              naur: 'Stand East behind OT',
+              lpdu: 'Stand South behind OT + party to bait Mistral South'
+            },
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(74.2, 49.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(74.2, 49.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 1,
             description: 'Stand South behind Garuda',
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 2,
             description: 'Stand South behind Garuda',
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 1,
             description: 'Stand South behind Garuda',
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 2,
             description: 'Stand South behind Garuda',
             imageUrl: './uwu/p1-garuda-0.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           }
         ]
       },
@@ -79,56 +118,89 @@ const p1: PhaseStrats[] = [
             party: 1,
             description: 'Sidestep the frontal cone during cast',
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(42, 49.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(42, 49.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Stay East',
+            description: {
+              naur: 'Stay East',
+              lpdu: 'Stay South in front of Healers'
+            },
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(70.7, 49.9, 8.7)
+            mask: {
+              naur: getCircleMaskUrl(70.7, 49.9, 8.7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Stay East',
+            description: {
+              naur: 'Stay East',
+              lpdu: 'Stay South behind OT + party'
+            },
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(70.7, 49.9, 8.7)
+            mask: {
+              naur: getCircleMaskUrl(70.7, 49.9, 8.7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Stay East',
+            description: {
+              naur: 'Stay East',
+              lpdu: 'Stay South behind OT + party'
+            },
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(70.7, 49.9, 8.7)
+            mask: {
+              naur: getCircleMaskUrl(70.7, 49.9, 8.7),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 1,
             description: 'Stay South behind Garuda',
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 2,
             description: 'Stay South behind Garuda',
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 1,
             description: 'Stay South behind Garuda',
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 2,
             description: 'Stay South behind Garuda',
             imageUrl: './uwu/p1-garuda-1.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           }
         ]
       },
@@ -136,64 +208,114 @@ const p1: PhaseStrats[] = [
         mechanic: 'Mistral Song',
         description:
           'Line AOE on a healer, need tank to intercept\nCyclone drops under the player hit',
-        action: 'OT intercepts, then everyone moves to D',
+        action: {
+          naur: 'OT intercepts, then everyone moves to D',
+          lpdu: 'Healers bait Mistral South, OT intercepts\nEveryone moves South to C'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Hold Garuda, then move her to D',
+            description: {
+              naur: 'Hold Garuda, then move her to D',
+              lpdu: 'Hold Garuda North, then pull her South to C facing East'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(34.1, 49.3, 7)
+            mask: {
+              naur: getCircleMaskUrl(34.1, 49.3, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Tank',
             party: 2,
-            description:
-              'Stand between Garuda and the marked healer\nMit Mistral Song, move out of Cyclone to D',
+            description: {
+              naur: 'Stand between Garuda and the marked healer\nMit Mistral Song, move out of Cyclone to D',
+              lpdu: 'Stand between Garuda and the marked healer\nMit Mistral Song, move out of Cyclone to C'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(65.1, 49.6, 7)
+            mask: {
+              naur: getCircleMaskUrl(65.1, 49.6, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'If marked, stay behind OT\nMove to D after Cyclone',
+            description: {
+              naur: 'If marked, stay behind OT\nMove to D after Cyclone',
+              lpdu: 'If marked, bait Mistral South behind OT\nMove to C after Cyclone'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(74.2, 49.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(74.2, 49.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'If marked, stay behind OT\nMove to D after Cyclone',
+            description: {
+              naur: 'If marked, stay behind OT\nMove to D after Cyclone',
+              lpdu: 'If marked, bait Mistral South behind OT\nMove to C after Cyclone'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(74.2, 49.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(74.2, 49.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 1,
-            description: 'Move to D after Cyclone drops',
+            description: {
+              naur: 'Move to D after Cyclone drops',
+              lpdu: 'Move South to C after Cyclone drops'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Move to D after Cyclone drops',
+            description: {
+              naur: 'Move to D after Cyclone drops',
+              lpdu: 'Move South to C after Cyclone drops'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'Move to D after Cyclone drops',
+            description: {
+              naur: 'Move to D after Cyclone drops',
+              lpdu: 'Move South to C after Cyclone drops'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Move to D after Cyclone drops',
+            description: {
+              naur: 'Move to D after Cyclone drops',
+              lpdu: 'Move South to C after Cyclone drops'
+            },
             imageUrl: './uwu/p1-garuda-2.webp',
-            mask: getCircleMaskUrl(50, 60.6, 8.8)
+            mask: {
+              naur: getCircleMaskUrl(50, 60.6, 8.8),
+              lpdu: ''
+            }
           }
         ]
       }
@@ -212,49 +334,73 @@ const p1: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 1,
-            description: 'Tank Garuda next to D',
+            description: {
+              naur: 'Tank Garuda next to D',
+              lpdu: 'Tank Garuda South at C facing East'
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Hit Spiny Plume first, Reprisal or Provoke also work\nTake it West of D',
+            description: {
+              naur: 'Hit Spiny Plume first, Reprisal or Provoke also work\nTake it West of D',
+              lpdu: 'Hit Spiny Plume first, Reprisal or Provoke also work\nHold it near C away from party'
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Healer',
             party: 1,
-            description: "Stay near D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Stay near D\nDon't hit Spiny Plume before OT",
+              lpdu: "Stay near C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: "Stay near D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Stay near D\nDon't hit Spiny Plume before OT",
+              lpdu: "Stay near C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Melee',
             party: 1,
-            description: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+              lpdu: "Bring Satin Plume tether to C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Melee',
             party: 2,
-            description: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+              lpdu: "Bring Satin Plume tether to C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Ranged',
             party: 1,
-            description: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+              lpdu: "Bring Satin Plume tether to C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           },
           {
             role: 'Ranged',
             party: 2,
-            description: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+            description: {
+              naur: "Bring Satin Plume tether to D\nDon't hit Spiny Plume before OT",
+              lpdu: "Bring Satin Plume tether to C\nDon't hit Spiny Plume before OT"
+            },
             imageUrl: './uwu/p1-garuda-4.webp'
           }
         ]
@@ -262,12 +408,18 @@ const p1: PhaseStrats[] = [
       {
         mechanic: 'AOE Down',
         description: 'Spiny Plume attacks give Thermal Low',
-        action: 'AOE Plumes at D\nOT takes 2 hits for 2 Thermal Low stacks',
+        action: {
+          naur: 'AOE Plumes at D\nOT takes 2 hits for 2 Thermal Low stacks',
+          lpdu: 'AOE Plumes at C\nOT takes 2 hits for 2 Thermal Low stacks'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Hold Garuda at D, AOE Plumes',
+            description: {
+              naur: 'Hold Garuda at D, AOE Plumes',
+              lpdu: 'Hold Garuda at C facing East, AOE Plumes'
+            },
             imageUrl: './uwu/p1-garuda-5.webp'
           },
           {
@@ -291,25 +443,37 @@ const p1: PhaseStrats[] = [
           {
             role: 'Melee',
             party: 1,
-            description: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+            description: {
+              naur: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+              lpdu: "AOE Plumes at C\nDon't kill Spiny Plume before OT has 2 stacks"
+            },
             imageUrl: './uwu/p1-garuda-5.webp'
           },
           {
             role: 'Melee',
             party: 2,
-            description: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+            description: {
+              naur: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+              lpdu: "AOE Plumes at C\nDon't kill Spiny Plume before OT has 2 stacks"
+            },
             imageUrl: './uwu/p1-garuda-5.webp'
           },
           {
             role: 'Ranged',
             party: 1,
-            description: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+            description: {
+              naur: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+              lpdu: "AOE Plumes at C\nDon't kill Spiny Plume before OT has 2 stacks"
+            },
             imageUrl: './uwu/p1-garuda-5.webp'
           },
           {
             role: 'Ranged',
             party: 2,
-            description: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+            description: {
+              naur: "AOE Plumes at D\nDon't kill Spiny Plume before OT has 2 stacks",
+              lpdu: "AOE Plumes at C\nDon't kill Spiny Plume before OT has 2 stacks"
+            },
             imageUrl: './uwu/p1-garuda-5.webp'
           }
         ]
@@ -317,12 +481,18 @@ const p1: PhaseStrats[] = [
       {
         mechanic: 'Slipstream + Downburst',
         description: 'Frontal cone, then cleaving physical TB',
-        action: 'MT sidesteps Slipstream, then takes Downburst alone',
+        action: {
+          naur: 'MT sidesteps Slipstream, then takes Downburst alone',
+          lpdu: 'MT sidesteps Slipstream, faces Downburst East alone'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Sidestep Slipstream\nTake Downburst alone with mits',
+            description: {
+              naur: 'Sidestep Slipstream\nTake Downburst alone with mits',
+              lpdu: 'Sidestep Slipstream\nFace Downburst East alone with mits'
+            },
             imageUrl: './uwu/p1-garuda-7.webp'
           },
           {
@@ -625,61 +795,94 @@ const p1: PhaseStrats[] = [
       {
         mechanic: 'Eye of the Storm + Mistral Song',
         description: 'Each Sister casts Mistral Song line AOE targeting one non-tank',
-        action: 'Tanks take a Sister each\nParty stacks SE',
+        action: {
+          naur: 'Tanks take a Sister each\nParty stacks SE',
+          lpdu: 'MT: N > W > E, OT: S > E > W\nParty stacks SE (3 marker)'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Go to 1st Sister CW from North\nMit Mistral Song',
+            description: {
+              naur: 'Go to 1st Sister CW from North\nMit Mistral Song',
+              lpdu: 'Intercept Sister with N > W > E prio\nMit Mistral Song'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
-            mask: getCircleMaskUrl(49.5, 78.9, 7)
+            mask: {
+              naur: getCircleMaskUrl(49.5, 78.9, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Go to 1st Sister CCW from North\nMit Mistral Song',
+            description: {
+              naur: 'Go to 1st Sister CCW from North\nMit Mistral Song',
+              lpdu: 'Intercept Sister with S > E > W prio\nMit Mistral Song'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
-            mask: getCircleMaskUrl(19.9, 50.3, 7)
+            mask: {
+              naur: getCircleMaskUrl(19.9, 50.3, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           },
           {
             role: 'Melee',
             party: 1,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Stack SE',
+            description: {
+              naur: 'Stack SE',
+              lpdu: 'Stack SE (3 marker)'
+            },
             imageUrl: './uwu/p1-garuda-23.webp',
             mask: getCircleMaskUrl(71, 71.3, 7)
           }
@@ -754,7 +957,10 @@ const p1: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 2,
-            description: 'AOE Plumes\nGet ready to take the D tether',
+            description: {
+              naur: 'AOE Plumes\nGet ready to take the D tether',
+              lpdu: 'AOE Plumes\nGet ready to take the East (B) tether'
+            },
             imageUrl: './uwu/p1-garuda-27.webp'
           },
           {
@@ -784,7 +990,10 @@ const p1: PhaseStrats[] = [
           {
             role: 'Ranged',
             party: 1,
-            description: 'AOE Plumes\nGet ready to take the B tether',
+            description: {
+              naur: 'AOE Plumes\nGet ready to take the B tether',
+              lpdu: 'AOE Plumes\nGet ready to take the West (D) tether'
+            },
             imageUrl: './uwu/p1-garuda-27.webp'
           },
           {
@@ -799,7 +1008,10 @@ const p1: PhaseStrats[] = [
         mechanic: 'Mesohigh',
         description:
           'Sisters tether random players from East + West\nTaking a tether cleanses Thermal Low, 4th charge awakens Garuda\nAwoken Downburst has no cast',
-        action: 'OT takes D tether, Caster takes B tether',
+        action: {
+          naur: 'OT takes D tether, Caster takes B tether',
+          lpdu: 'OT takes East (B) tether, Caster takes West (D) tether'
+        },
         notes: 'Make sure not to kill Garuda before tethers go off',
         strats: [
           {
@@ -812,9 +1024,15 @@ const p1: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 2,
-            description: 'Grab tether, take Mesohigh at D',
+            description: {
+              naur: 'Grab tether, take Mesohigh at D',
+              lpdu: 'Grab East tether, take Mesohigh at B'
+            },
             imageUrl: './uwu/p1-garuda-28.webp',
-            mask: getCircleMaskUrl(34.9, 49.1, 7)
+            mask: {
+              naur: getCircleMaskUrl(34.9, 49.1, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Healer',
@@ -847,9 +1065,15 @@ const p1: PhaseStrats[] = [
           {
             role: 'Ranged',
             party: 1,
-            description: 'Grab tether, take Mesohigh at B',
+            description: {
+              naur: 'Grab tether, take Mesohigh at B',
+              lpdu: 'Grab West tether, take Mesohigh at D'
+            },
             imageUrl: './uwu/p1-garuda-28.webp',
-            mask: getCircleMaskUrl(64.7, 49.5, 7)
+            mask: {
+              naur: getCircleMaskUrl(64.7, 49.5, 7),
+              lpdu: ''
+            }
           },
           {
             role: 'Ranged',
@@ -940,7 +1164,10 @@ const p1: PhaseStrats[] = [
         description:
           'Killing Garuda while Awoken leaves a Beyond Limits puddle\nMT, Healers, Phys Ranged should have 1 Thermal Low left',
         action: 'Healer grabs the puddle\nStack Mid for Ifrit',
-        notes: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+        notes: {
+          naur: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+          lpdu: 'Standard Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)'
+        },
         strats: [
           {
             role: 'Tank',
@@ -1065,30 +1292,45 @@ const p2: PhaseStrats[] = [
       {
         mechanic: 'Tankbuster',
         description: 'Triple TB',
-        action: 'Invuln or tank swap',
+        action: {
+          naur: 'Invuln or tank swap',
+          lpdu: 'OT provokes and invulns 1st triple TB'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Invuln, or mit 1st hit + invuln (GNB/WAR)\nOr tank swap',
+            description: {
+              naur: 'Invuln, or mit 1st hit + invuln (GNB/WAR)\nOr tank swap',
+              lpdu: 'Let OT provoke and invuln 1st triple TB'
+            },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Provoke if swapping',
+            description: {
+              naur: 'Provoke if swapping',
+              lpdu: 'Provoke and invuln 1st triple TB'
+            },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Heal MT through 3 hits',
+            description: {
+              naur: 'Heal MT through 3 hits',
+              lpdu: 'Heal OT after invuln'
+            },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Heal MT through 3 hits',
+            description: {
+              naur: 'Heal MT through 3 hits',
+              lpdu: 'Heal OT after invuln'
+            },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
           {
@@ -1133,6 +1375,10 @@ const p2: PhaseStrats[] = [
         description:
           '2 farthest players get 4 Eruptions\nRandom healer gets Infernal Howl (Searing Wind)\nOT gets tethered to a random DPS',
         action: 'Ranged bait Eruptions on far nails\nSearing Wind healer baits opposite MT',
+        notes: {
+          naur: '',
+          lpdu: 'Caster and Phys Ranged discuss which nails they bait beforehand'
+        },
         strats: [
           {
             role: 'Tank',
@@ -1250,8 +1496,10 @@ const p2: PhaseStrats[] = [
       {
         mechanic: 'Kill Nails',
         description: 'Dash order is dependent on nail kill order',
-        action:
-          'Some DPS kill nails in order, rest stay on Ifrit\nIf not skipping consistently, make sure to kill in reverse Z order\nRelative SE > SW > NE > NW\nRemember the last nail killed',
+        action: {
+          naur: 'Some DPS kill nails in order, rest stay on Ifrit\nIf not skipping consistently, make sure to kill in reverse Z order\nRelative SE > SW > NE > NW\nRemember the last nail killed',
+          lpdu: 'Ranged hit their own baited nails\nKill nails in Reverse Z order (Relative SE > SW > NE > NW)\nRemember the last nail killed'
+        },
         imageUrl: './uwu/p2-ifrit-9.webp'
       },
       {
@@ -1332,8 +1580,10 @@ const p2: PhaseStrats[] = [
       },
       {
         mechanic: 'Eruptions',
-        action:
-          'Searing Wind healer: intercard CCW of party\nEruption baiters: cardinal CW of party',
+        action: {
+          naur: 'Searing Wind healer: intercard CCW of party\nEruption baiters: cardinal CW of party',
+          lpdu: 'Ifrit = Relative North\nSearing Wind healer: Relative West\nEruption baiters: start Relative SE, run CCW to party'
+        },
         strats: [
           {
             role: 'Tank',
@@ -1352,14 +1602,20 @@ const p2: PhaseStrats[] = [
           {
             role: 'Healer',
             party: 1,
-            description: 'If Searing Wind, go to intercard CCW of party\nElse stay with party',
+            description: {
+              naur: 'If Searing Wind, go to intercard CCW of party\nElse stay with party',
+              lpdu: 'If Searing Wind, go Relative West (Ifrit = Relative North)\nElse stay with party'
+            },
             imageUrl: './uwu/p2-ifrit-15.webp',
             mask: getMultiCircleMaskUrl([22.7, 11.2, 7], [77.2, 10.6, 8.7])
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'If Searing Wind, go to intercard CCW of party\nElse stay with party',
+            description: {
+              naur: 'If Searing Wind, go to intercard CCW of party\nElse stay with party',
+              lpdu: 'If Searing Wind, go Relative West (Ifrit = Relative North)\nElse stay with party'
+            },
             imageUrl: './uwu/p2-ifrit-15.webp',
             mask: getMultiCircleMaskUrl([22.7, 11.2, 7], [77.2, 10.6, 8.7])
           },
@@ -1380,14 +1636,20 @@ const p2: PhaseStrats[] = [
           {
             role: 'Ranged',
             party: 1,
-            description: 'Bait Eruptions on cardinal CW of party, then move back',
+            description: {
+              naur: 'Bait Eruptions on cardinal CW of party, then move back',
+              lpdu: 'Bait Eruptions starting Relative SE, run CCW back to party'
+            },
             imageUrl: './uwu/p2-ifrit-15.webp',
             mask: getCircleMaskUrl(73.8, 88.5, 7.4)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Bait Eruptions on cardinal CW of party, then move back',
+            description: {
+              naur: 'Bait Eruptions on cardinal CW of party, then move back',
+              lpdu: 'Bait Eruptions starting Relative SE, run CCW back to party'
+            },
             imageUrl: './uwu/p2-ifrit-15.webp',
             mask: getCircleMaskUrl(73.8, 88.5, 7.4)
           }
@@ -1671,7 +1933,10 @@ const p2: PhaseStrats[] = [
         mechanic: 'Puddle',
         description: 'Ifrit leaves a Beyond Limits puddle',
         action: 'Caster grabs the puddle\nStack on the edge for Titan',
-        notes: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+        notes: {
+          naur: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+          lpdu: 'Standard Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)'
+        },
         strats: [
           {
             role: 'Tank',
@@ -1881,7 +2146,10 @@ const p3: PhaseStrats[] = [
     mechs: [
       {
         mechanic: 'Gaols',
-        description: '3 players marked for Gaols\nAutomarker is standard in NA PF',
+        description: {
+          naur: '3 players marked for Gaols\nAutomarker is standard in NA PF',
+          lpdu: '3 players marked for Gaols'
+        },
         action: 'Gaols line up from Titan in marker order, lean to bomb side\nParty dodges Left',
         strats: [
           {
@@ -2176,54 +2444,81 @@ const p3: PhaseStrats[] = [
       {
         mechanic: 'Weight of the Land',
         description: 'Triple Weights baited on the party',
-        action: 'Stack on MT to bait\nStop at the edge of each Weight',
+        action: {
+          naur: 'Stack on MT to bait\nStop at the edge of each Weight',
+          lpdu: 'Titan = Relative North\nTanks + Melees Relative North, Healers + Ranged Relative South\nDodge Right > Left > Right (looking into the arena)'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: "Dodge Right > Left > Right\nMT: don't pull Titan closer to the wall",
+            description: {
+              naur: "Dodge Right > Left > Right\nMT: don't pull Titan closer to the wall",
+              lpdu: 'Relative North — dodge Right > Left > Right (looking into the arena)\nKeep Titan away from the wall'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Tank',
             party: 2,
-            description: "Dodge Right > Left > Right\nMT: don't pull Titan closer to the wall",
+            description: {
+              naur: "Dodge Right > Left > Right\nMT: don't pull Titan closer to the wall",
+              lpdu: 'Relative North — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Dodge CW (Left > Left > Left)',
+            description: {
+              naur: 'Dodge CW (Left > Left > Left)',
+              lpdu: 'Relative South — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Dodge CW (Left > Left > Left)',
+            description: {
+              naur: 'Dodge CW (Left > Left > Left)',
+              lpdu: 'Relative South — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Melee',
             party: 1,
-            description: 'Dodge Right > Left > Right\nOr CCW (Right > Right > Right)',
+            description: {
+              naur: 'Dodge Right > Left > Right\nOr CCW (Right > Right > Right)',
+              lpdu: 'Relative North — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Dodge Right > Left > Right\nOr CCW (Right > Right > Right)',
+            description: {
+              naur: 'Dodge Right > Left > Right\nOr CCW (Right > Right > Right)',
+              lpdu: 'Relative North — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'Dodge CW (Left > Left > Left)',
+            description: {
+              naur: 'Dodge CW (Left > Left > Left)',
+              lpdu: 'Relative South — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Dodge CW (Left > Left > Left)',
+            description: {
+              naur: 'Dodge CW (Left > Left > Left)',
+              lpdu: 'Relative South — dodge Right > Left > Right (looking into the arena)'
+            },
             imageUrl: './uwu/p3-titan-30.webp'
           }
         ]
@@ -2351,7 +2646,10 @@ const p3: PhaseStrats[] = [
         description:
           'Titan leaves a Beyond Limits puddle\nHealer, Caster, Melee should all have Beyond Limits',
         action: 'Melee grabs the puddle\nStack Mid',
-        notes: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+        notes: {
+          naur: 'Standard NA Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)',
+          lpdu: 'Standard Beyond Limits order: Healer (Garuda) > Caster (Ifrit) > Melee (Titan)'
+        },
         strats: [
           { role: 'Tank', party: 1, description: 'Stack Mid', imageUrl: './uwu/p3-titan-38.webp' },
           { role: 'Tank', party: 2, description: 'Stack Mid', imageUrl: './uwu/p3-titan-38.webp' },
@@ -2881,6 +3179,10 @@ const predation: PhaseStrats[] = [
         description: 'All primals attack at once',
         action:
           'Get to the wall, check Ifrit dash\nDirectly across from Titan: dodge away from Ifrit',
+        notes: {
+          naur: '',
+          lpdu: 'Optional Predation cheese: eat Ifrit dash on a cardinal away from Ultima for LB generation — only if the whole party agrees and heavily mits'
+        },
         imageUrl: './uwu/p4-predation-5.webp'
       },
       {
@@ -3032,61 +3334,88 @@ const predation: PhaseStrats[] = [
     mechs: [
       {
         mechanic: 'Positioning',
-        action: 'MT on East side of Ultima, party on West',
+        action: {
+          naur: 'MT on East side of Ultima, party on West',
+          lpdu: 'MT Left (East), party Right (West) facing Ultima'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'East side of Ultima',
+            description: {
+              naur: 'East side of Ultima',
+              lpdu: 'Left (East) side facing Ultima'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(55.6, 18.9, 7)
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Melee',
             party: 1,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'West side of Ultima\nAvoid boulders in Center',
+            description: {
+              naur: 'West side of Ultima\nAvoid boulders in Center',
+              lpdu: 'Right (West) side facing Ultima\nAvoid boulders in Center'
+            },
             imageUrl: './uwu/p4-predation-17.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           }
@@ -3096,19 +3425,28 @@ const predation: PhaseStrats[] = [
         mechanic: 'Tumults + Aetheroplasm',
         description:
           'Titan casts 7x Tumults\nMT gets Viscous Aetheroplasm\nGaruda + Sisters spawn in a line',
-        action: 'Heal through Tumults',
+        action: {
+          naur: 'Heal through Tumults',
+          lpdu: 'Heal through Tumults\nOT provokes as soon as MT gets Aetheroplasm'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Hold Aetheroplasm on East side',
+            description: {
+              naur: 'Hold Aetheroplasm on East side',
+              lpdu: 'Hold Aetheroplasm on Left (East) side'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(59.2, 17.4, 7)
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Stay on West side',
+            description: {
+              naur: 'Stay on West side',
+              lpdu: 'Stay Right (West) with party\nProvoke as soon as MT gets Aetheroplasm'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
@@ -3129,28 +3467,40 @@ const predation: PhaseStrats[] = [
           {
             role: 'Melee',
             party: 1,
-            description: 'Stay on West side',
+            description: {
+              naur: 'Stay on West side',
+              lpdu: 'Stay on Right (West) side'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Stay on West side',
+            description: {
+              naur: 'Stay on West side',
+              lpdu: 'Stay on Right (West) side'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'Stay on West side',
+            description: {
+              naur: 'Stay on West side',
+              lpdu: 'Stay on Right (West) side'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Stay on West side',
+            description: {
+              naur: 'Stay on West side',
+              lpdu: 'Stay on Right (West) side'
+            },
             imageUrl: './uwu/p4-predation-18.webp',
             mask: getCircleMaskUrl(42.2, 18.4, 7)
           }
@@ -3159,61 +3509,94 @@ const predation: PhaseStrats[] = [
       {
         mechanic: 'Homing Laser',
         description: 'Homing Lasers + Aetheroplasm resolve together',
-        action: 'Tank swap if MT has invuln, otherwise swap spots',
+        action: {
+          naur: 'Tank swap if MT has invuln, otherwise swap spots',
+          lpdu: 'MT invulns both Homing Laser + Aetheroplasm on Left (East)\nOT holds boss with party on Right (West)'
+        },
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Invuln Aetheroplasm, or mit it with party',
+            description: {
+              naur: 'Invuln Aetheroplasm, or mit it with party',
+              lpdu: 'Invuln both Homing Laser + Aetheroplasm on Left (East) side'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
-            mask: getMultiCircleMaskUrl([66.5, 25.7, 7], [35.2, 26.6, 7])
+            mask: {
+              naur: getMultiCircleMaskUrl([66.5, 25.7, 7], [35.2, 26.6, 7]),
+              lpdu: getCircleMaskUrl(66.5, 25.7, 7)
+            }
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Take Homing Laser away from party\nInvuln if MT swapped',
+            description: {
+              naur: 'Take Homing Laser away from party\nInvuln if MT swapped',
+              lpdu: 'Hold Ultima on Right (West) side with party'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
-            mask: getMultiCircleMaskUrl([66.5, 25.7, 7], [35.2, 26.6, 7])
+            mask: {
+              naur: getMultiCircleMaskUrl([66.5, 25.7, 7], [35.2, 26.6, 7]),
+              lpdu: getCircleMaskUrl(35.2, 26.6, 7)
+            }
           },
           {
             role: 'Healer',
             party: 1,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           },
           {
             role: 'Melee',
             party: 1,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           },
           {
             role: 'Ranged',
             party: 1,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Dodge away from OT',
+            description: {
+              naur: 'Dodge away from OT',
+              lpdu: 'Stay Right (West) away from MT'
+            },
             imageUrl: './uwu/p4-predation-21.webp',
             mask: getCircleMaskUrl(35, 25.8, 7)
           }
@@ -3236,8 +3619,10 @@ const annihilation: PhaseStrats[] = [
     mechs: [
       {
         mechanic: 'Start',
-        description:
-          'Thermal Low players (MT, Healers, Phys Ranged) handle Garuda tethers\nOrb soaks are 2-2-1-1',
+        description: {
+          naur: 'Thermal Low players (MT, Healers, Phys Ranged) handle Garuda tethers\nOrb soaks are 2-2-1-1',
+          lpdu: 'Thermal Low players (MT, Healers, Phys Ranged) handle Garuda tethers\nOrb soaks are 3-3-1-1 (both Tanks + 1 Melee on 1st + 2nd, 1 Tank solo on 3rd + 4th)'
+        },
         action: 'Stack tight SW of Ultima',
         imageUrl: './uwu/p4-annihilation-0.webp'
       },
@@ -3252,6 +3637,10 @@ const annihilation: PhaseStrats[] = [
         description:
           '1st orb spawns where the party stacked for Ifrit\nGaruda tethers a random player',
         action: 'Soak Ifrit stack, then split',
+        notes: {
+          naur: '',
+          lpdu: 'Decide which Melee joins Tanks for 1st + 2nd orbs (3-3-1-1) beforehand'
+        },
         strats: [
           {
             role: 'Tank',
@@ -3284,16 +3673,28 @@ const annihilation: PhaseStrats[] = [
           {
             role: 'Melee',
             party: 1,
-            description: 'Go North',
+            description: {
+              naur: 'Go North',
+              lpdu: 'If orb Melee, soak 1st orb East with Tanks\nElse go North'
+            },
             imageUrl: './uwu/p4-annihilation-4.webp',
-            mask: getCircleMaskUrl(39.2, 19.6, 7.3)
+            mask: {
+              naur: getCircleMaskUrl(39.2, 19.6, 7.3),
+              lpdu: getMultiCircleMaskUrl([39.2, 19.6, 7.3], [54.4, 31.5, 8])
+            }
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Go North',
+            description: {
+              naur: 'Go North',
+              lpdu: 'If orb Melee, soak 1st orb East with Tanks\nElse go North'
+            },
             imageUrl: './uwu/p4-annihilation-4.webp',
-            mask: getCircleMaskUrl(39.2, 19.6, 7.3)
+            mask: {
+              naur: getCircleMaskUrl(39.2, 19.6, 7.3),
+              lpdu: getMultiCircleMaskUrl([39.2, 19.6, 7.3], [54.4, 31.5, 8])
+            }
           },
           {
             role: 'Ranged',
@@ -3346,16 +3747,28 @@ const annihilation: PhaseStrats[] = [
           {
             role: 'Melee',
             party: 1,
-            description: 'Go far North',
+            description: {
+              naur: 'Go far North',
+              lpdu: 'If orb Melee, soak 2nd orb East with Tanks, then go far North\nElse go far North'
+            },
             imageUrl: './uwu/p4-annihilation-7.webp',
-            mask: getCircleMaskUrl(49.4, 3.8, 7)
+            mask: {
+              naur: getCircleMaskUrl(49.4, 3.8, 7),
+              lpdu: getMultiCircleMaskUrl([57.1, 33.4, 7], [49.4, 3.8, 7])
+            }
           },
           {
             role: 'Melee',
             party: 2,
-            description: 'Go far North',
+            description: {
+              naur: 'Go far North',
+              lpdu: 'If orb Melee, soak 2nd orb East with Tanks, then go far North\nElse go far North'
+            },
             imageUrl: './uwu/p4-annihilation-7.webp',
-            mask: getCircleMaskUrl(49.4, 3.8, 7)
+            mask: {
+              naur: getCircleMaskUrl(49.4, 3.8, 7),
+              lpdu: getMultiCircleMaskUrl([57.1, 33.4, 7], [49.4, 3.8, 7])
+            }
           },
           {
             role: 'Ranged',
@@ -3530,7 +3943,10 @@ const annihilation: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 2,
-            description: 'Mit Homing Lasers away from party',
+            description: {
+              naur: 'Mit Homing Lasers away from party',
+              lpdu: 'Invuln Homing Lasers away from party'
+            },
             imageUrl: './uwu/p4-annihilation-16.webp',
             mask: getCircleMaskUrl(67, 44.5, 7)
           },
@@ -4310,7 +4726,19 @@ const naurStrat: Strat = {
   strats: [...p1, ...p2, ...p3, ...intermission, ...predation, ...annihilation, ...suppression]
 };
 
-export const uwuStrats: Strat[] = [naurStrat];
+const lpduStrat: Strat = {
+  stratName: 'lpdu',
+  description: '',
+  stratUrl: {
+    'P2: Reverse Z Nails': 'https://imgur.com/gallery/syZSwx0',
+    'P4: Suppression (Clees)': 'https://www.youtube.com/watch?v=PSrbDnFtIJ0',
+    'P4: Primal Roulette': 'https://www.youtube.com/watch?v=MfV47Vn5S0A'
+  },
+  notes: '',
+  strats: [...p1, ...p2, ...p3, ...intermission, ...predation, ...annihilation, ...suppression]
+};
+
+export const uwuStrats: Strat[] = [naurStrat, lpduStrat];
 
 export const uwuFightConfig: FightConfig = {
   fightKey: 'uwu',
@@ -4322,9 +4750,104 @@ export const uwuFightConfig: FightConfig = {
     naur: {
       label: 'NAUR',
       badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    lpdu: {
+      label: 'LPDU',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
     }
   },
   toggles: [],
+  stratDifferences: [
+    {
+      tab: 'Garuda',
+      tag: 'p1',
+      value: 'naur',
+      label: 'NAUR',
+      description:
+        'Centeruda pull, then move to D after Mistral Song. Sisters intercept MT CW / OT CCW from North. Mesohigh tethers OT West (D), Caster East (B).',
+      badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    {
+      tab: 'Garuda',
+      tag: 'p1',
+      value: 'lpdu',
+      label: 'LPDU',
+      description:
+        'Hold Garuda North, Healers bait Mistral South, then pull to C facing Downburst East. Sisters intercept MT N > W > E / OT S > E > W. Mesohigh tethers OT East (B), Caster West (D).',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
+    },
+    {
+      tab: 'Ifrit',
+      tag: 'p2',
+      value: 'naur',
+      label: 'NAUR',
+      description: 'MT invulns or tank swaps the 1st triple TB. Melees pick their nails to hit.',
+      badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    {
+      tab: 'Ifrit',
+      tag: 'p2',
+      value: 'lpdu',
+      label: 'LPDU',
+      description:
+        'OT provokes and invulns the 1st triple TB. Ranged hit their own baited nails (discuss beforehand).',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
+    },
+    {
+      tab: 'Titan',
+      tag: 'p3',
+      value: 'naur',
+      label: 'NAUR',
+      description:
+        'Everyone starts Relative North for triple Weights (Mariokart): Tanks/Melees dodge Right > Left > Right, Healers/Ranged dodge CW (Left > Left > Left).',
+      badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    {
+      tab: 'Titan',
+      tag: 'p3',
+      value: 'lpdu',
+      label: 'LPDU',
+      description:
+        'Tanks/Melees start Relative North and Healers/Ranged Relative South for triple Weights (Merry-go-Round). Everyone dodges Right > Left > Right looking into the arena.',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
+    },
+    {
+      tab: 'Predation',
+      tag: 'p4a',
+      value: 'naur',
+      label: 'NAUR',
+      description:
+        'Post-Predation: tank swap if MT has invuln, otherwise MT takes Aetheroplasm and OT takes Homing Laser separately.',
+      badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    {
+      tab: 'Predation',
+      tag: 'p4a',
+      value: 'lpdu',
+      label: 'LPDU',
+      description:
+        'Post-Predation: OT provokes as soon as MT gets Aetheroplasm so MT invulns both Homing Laser and Aetheroplasm on Left (East) facing Ultima.',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
+    },
+    {
+      tab: 'Annihilation',
+      tag: 'p4b',
+      value: 'naur',
+      label: 'NAUR',
+      description:
+        '2-2-1-1 orb soaks (Tanks only on 1st + 2nd orbs). OT mits Post-Annihilation Homing Lasers.',
+      badges: [{ text: 'NA', class: 'na-badge' }]
+    },
+    {
+      tab: 'Annihilation',
+      tag: 'p4b',
+      value: 'lpdu',
+      label: 'LPDU',
+      description:
+        '3-3-1-1 orb soaks (both Tanks + 1 Melee on 1st + 2nd orbs, 1 Tank solo on 3rd + 4th). OT invulns Post-Annihilation Homing Lasers.',
+      badges: [{ text: 'EU', class: 'eu-badge' }]
+    }
+  ],
   tabTags: {
     Garuda: ['p1'],
     Ifrit: ['p2'],

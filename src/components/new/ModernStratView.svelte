@@ -185,10 +185,11 @@
     return groups;
   });
 
-  // True when a difference entry maps to the currently-selected toggle option.
+  // True when a difference entry maps to the currently-selected strat or toggle option.
   function isStratDiffSelected(diff: any): boolean {
-    if (!diff?.tag || diff?.value == null) return false;
-    const current = stratState?.[diff.tag] ?? getStratMechs?.(stratName)?.[diff.tag];
+    if (diff?.value == null) return false;
+    if (!diff.tag) return stratName === diff.value;
+    const current = stratState?.[diff.tag] ?? getStratMechs?.(stratName)?.[diff.tag] ?? stratName;
     return current === diff.value;
   }
 
