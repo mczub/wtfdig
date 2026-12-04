@@ -796,7 +796,7 @@ const p1: PhaseStrats[] = [
         mechanic: 'Eye of the Storm + Mistral Song',
         description: 'Each Sister casts Mistral Song line AOE targeting one non-tank',
         action: {
-          naur: 'Tanks take a Sister each\nParty stacks SE',
+          naur: 'Tanks take a Sister each\nParty stacks SE outside Wicked Wheel',
           lpdu: 'MT: N > W > E, OT: S > E > W\nParty stacks SE (3 marker)'
         },
         strats: [
@@ -817,7 +817,7 @@ const p1: PhaseStrats[] = [
             role: 'Tank',
             party: 2,
             description: {
-              naur: 'Go to 1st Sister CCW from North\nMit Mistral Song',
+              naur: 'Go to 1st Sister CCW from West\nMit Mistral Song',
               lpdu: 'Intercept Sister with S > E > W prio\nMit Mistral Song'
             },
             imageUrl: './uwu/p1-garuda-23.webp',
@@ -1290,10 +1290,10 @@ const p2: PhaseStrats[] = [
         ]
       },
       {
-        mechanic: 'Tankbuster',
+        mechanic: 'Incinerate',
         description: 'Triple TB',
         action: {
-          naur: 'Invuln or tank swap',
+          naur: 'OT provokes and invulns 1st triple TB',
           lpdu: 'OT provokes and invulns 1st triple TB'
         },
         strats: [
@@ -1301,8 +1301,8 @@ const p2: PhaseStrats[] = [
             role: 'Tank',
             party: 1,
             description: {
-              naur: 'Invuln, or mit 1st hit + invuln (GNB/WAR)\nOr tank swap',
-              lpdu: 'Let OT provoke and invuln 1st triple TB'
+              naur: 'Let OT provoke and invuln',
+              lpdu: 'Let OT provoke and invuln'
             },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
@@ -1310,8 +1310,8 @@ const p2: PhaseStrats[] = [
             role: 'Tank',
             party: 2,
             description: {
-              naur: 'Provoke if swapping',
-              lpdu: 'Provoke and invuln 1st triple TB'
+              naur: 'Provoke and invuln',
+              lpdu: 'Provoke and invuln'
             },
             imageUrl: './uwu/p2-ifrit-4.webp'
           },
@@ -1374,9 +1374,9 @@ const p2: PhaseStrats[] = [
         mechanic: 'Positioning',
         description:
           '2 farthest players get 4 Eruptions\nRandom healer gets Infernal Howl (Searing Wind)\nOT gets tethered to a random DPS',
-        action: 'Ranged bait Eruptions on far nails\nSearing Wind healer baits opposite MT',
+        action: 'Ranged bait Eruptions starting at far nails\nSearing Wind healer baits opposite MT',
         notes: {
-          naur: '',
+          naur: 'Caster and Phys Ranged discuss which nails they bait beforehand',
           lpdu: 'Caster and Phys Ranged discuss which nails they bait beforehand'
         },
         strats: [
@@ -1423,14 +1423,12 @@ const p2: PhaseStrats[] = [
             party: 1,
             description: 'Go out toward a far nail to bait 4 Eruptions',
             imageUrl: './uwu/p2-ifrit-6.webp',
-            mask: getCircleMaskUrl(3.8, 59.9, 7)
           },
           {
             role: 'Ranged',
             party: 2,
             description: 'Go out toward a far nail to bait 4 Eruptions',
             imageUrl: './uwu/p2-ifrit-6.webp',
-            mask: getCircleMaskUrl(78.2, 88.1, 7)
           }
         ]
       },
@@ -1480,16 +1478,14 @@ const p2: PhaseStrats[] = [
           {
             role: 'Ranged',
             party: 1,
-            description: 'Drop 2+ Eruptions on each far nail',
+            description: 'Drop 2+ Eruptions on each nail',
             imageUrl: './uwu/p2-ifrit-7.webp',
-            mask: getCircleMaskUrl(13.1, 35.8, 7)
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'Drop 2+ Eruptions on each far nail',
+            description: 'Drop 2+ Eruptions on each nail',
             imageUrl: './uwu/p2-ifrit-7.webp',
-            mask: getCircleMaskUrl(86, 60.8, 7)
           }
         ]
       },
@@ -1678,14 +1674,14 @@ const p2: PhaseStrats[] = [
           {
             role: 'Healer',
             party: 1,
-            description: 'If 2nd Searing Wind, move away from party\nElse stack for Flaming Crush',
+            description: 'If 2nd Searing Wind, move away from party\nElse come back to stack for Flaming Crush',
             imageUrl: './uwu/p2-ifrit-19.webp',
             mask: getMultiCircleMaskUrl([78.9, 45.6, 7], [76, 11.4, 9])
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'If 2nd Searing Wind, move away from party\nElse stack for Flaming Crush',
+            description: 'If 2nd Searing Wind, move away from party\nElse come back to stack for Flaming Crush',
             imageUrl: './uwu/p2-ifrit-19.webp',
             mask: getMultiCircleMaskUrl([78.9, 45.6, 7], [76, 11.4, 9])
           },
@@ -1912,14 +1908,12 @@ const p2: PhaseStrats[] = [
             party: 1,
             description: 'Bait Eruptions opposite the tank',
             imageUrl: './uwu/p2-ifrit-28.webp',
-            mask: getCircleMaskUrl(37.6, 71.8, 8.9)
           },
           {
             role: 'Ranged',
             party: 2,
             description: 'Bait Eruptions opposite the tank',
             imageUrl: './uwu/p2-ifrit-28.webp',
-            mask: getCircleMaskUrl(37.6, 71.8, 8.9)
           }
         ]
       },
@@ -2129,12 +2123,12 @@ const p3: PhaseStrats[] = [
         mechanic: 'Upheaval + Bombs',
         description:
           'Bombs drop on the opposite side with 1 safe spot\nA 6th bomb hits the safe spot shortly after',
-        action: 'Stand next to Titan on the bomb safe side\nSprint out as soon as bombs explode',
+        action: 'Stand next to Titan on the bomb safe side and get knocked back\nSprint out as soon as bombs explode',
         imageUrl: './uwu/p3-titan-7.webp'
       },
       {
         mechanic: 'Landslide',
-        description: 'Double 5-way Landslide',
+        description: '5-way Landslide',
         action: 'Run up through Center to bait it',
         imageUrl: './uwu/p3-titan-9.webp'
       }
@@ -2150,69 +2144,69 @@ const p3: PhaseStrats[] = [
           naur: '3 players marked for Gaols\nAutomarker is standard in NA PF',
           lpdu: '3 players marked for Gaols'
         },
-        action: 'Gaols line up from Titan in marker order, lean to bomb side\nParty dodges Left',
+        action: 'Gaols line up from Titan in marker order, lean to bomb side\nRest of the party dodges Left',
         strats: [
           {
             role: 'Tank',
             party: 1,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Tank',
             party: 2,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Healer',
             party: 1,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Healer',
             party: 2,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Melee',
             party: 1,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Melee',
             party: 2,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Ranged',
             party: 1,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           },
           {
             role: 'Ranged',
             party: 2,
             description:
-              'If marked, line up from Titan in marker order (1 closest)\nIf not marked, dodge Left and move up Left side',
+              'If marked, line up from Titan in marker order (1 closest to Titan)\nIf not marked, dodge Left and move up Left side',
             imageUrl: './uwu/p3-titan-11.webp'
           }
         ]
       },
       {
         mechanic: 'Gaols Resolve',
-        description: 'Extra Gaol explodes and chains the other 3',
+        description: 'Safespot rock explodes and chains the other 3',
         action: 'Party moves Left of Titan',
         imageUrl: './uwu/p3-titan-13.webp'
       },
@@ -2454,7 +2448,7 @@ const p3: PhaseStrats[] = [
             party: 1,
             description: {
               naur: "Dodge Right > Left > Right\nMT: don't pull Titan closer to the wall",
-              lpdu: 'Relative North — dodge Right > Left > Right (looking into the arena)\nKeep Titan away from the wall'
+              lpdu: 'Relative North - dodge Right > Left > Right (looking into the arena)\nKeep Titan away from the wall'
             },
             imageUrl: './uwu/p3-titan-30.webp'
           },
@@ -2975,7 +2969,7 @@ const intermission: PhaseStrats[] = [
       {
         mechanic: 'Preposition',
         description:
-          '95s of downtime before Ultima is targetable\nPF uses this time to claim Suppression spots on NW wall',
+          'PF generally uses downtime to claim Suppression spots on NW wall',
         action: 'Heal up, MT moves North',
         strats: [
           {
@@ -3059,7 +3053,7 @@ const predation: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 2,
-            description: 'Move away, get ready for Homing Lasers',
+            description: 'Move away, get ready for Homing Laser',
             imageUrl: './uwu/p4-predation-1.webp'
           },
           {
@@ -3101,20 +3095,20 @@ const predation: PhaseStrats[] = [
         ]
       },
       {
-        mechanic: 'Homing Lasers',
-        description: 'Heavy TB (125k) on 2nd enmity',
+        mechanic: 'Homing Laser',
+        description: 'Heavy TB on 2nd enmity',
         action: 'OT mits away from party',
         strats: [
           {
             role: 'Tank',
             party: 1,
-            description: 'Stay away from OT',
+            description: 'Stay away from OT\nCan soak Aetheroplasm with party',
             imageUrl: './uwu/p4-predation-2.webp'
           },
           {
             role: 'Tank',
             party: 2,
-            description: 'Mit Homing Lasers away from party',
+            description: 'Mit Homing Laser away from party',
             imageUrl: './uwu/p4-predation-2.webp'
           },
           {
@@ -3284,13 +3278,13 @@ const predation: PhaseStrats[] = [
           {
             role: 'Healer',
             party: 1,
-            description: 'If baiting, rejoin party after 4th Eruption',
+            description: 'If not baiting, stay on 2nd line, move out to 2 once Plumes resolve\nIf baiting, rejoin party after 4th Eruption',
             imageUrl: './uwu/p4-predation-12.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'If baiting, rejoin party after 4th Eruption',
+            description: 'If not baiting, stay on 2nd line, move out to 2 once Plumes resolve\nIf baiting, rejoin party after 4th Eruption',
             imageUrl: './uwu/p4-predation-12.webp'
           },
           {
@@ -3308,13 +3302,13 @@ const predation: PhaseStrats[] = [
           {
             role: 'Ranged',
             party: 1,
-            description: 'If baiting, rejoin party after 4th Eruption',
+            description: 'If not baiting, stay on 2nd line, move out to 2 once Plumes resolve\nIf baiting, rejoin party after 4th Eruption',
             imageUrl: './uwu/p4-predation-12.webp'
           },
           {
             role: 'Ranged',
             party: 2,
-            description: 'If baiting, rejoin party after 4th Eruption',
+            description: 'If not baiting, stay on 2nd line, move out to 2 once Plumes resolve\nIf baiting, rejoin party after 4th Eruption',
             imageUrl: './uwu/p4-predation-12.webp'
           }
         ]
@@ -3444,7 +3438,7 @@ const predation: PhaseStrats[] = [
             role: 'Tank',
             party: 2,
             description: {
-              naur: 'Stay on West side',
+              naur: 'Stay on West side\nProvoke as soon as MT gets Aetheroplasm',
               lpdu: 'Stay Right (West) with party\nProvoke as soon as MT gets Aetheroplasm'
             },
             imageUrl: './uwu/p4-predation-18.webp',
@@ -3508,9 +3502,9 @@ const predation: PhaseStrats[] = [
       },
       {
         mechanic: 'Homing Laser',
-        description: 'Homing Lasers + Aetheroplasm resolve together',
+        description: 'Homing Laser + Aetheroplasm resolve together',
         action: {
-          naur: 'Tank swap if MT has invuln, otherwise swap spots',
+          naur: 'Tank swap to give MT both if MT has invuln, otherwise change spots',
           lpdu: 'MT invulns both Homing Laser + Aetheroplasm on Left (East)\nOT holds boss with party on Right (West)'
         },
         strats: [
@@ -3518,7 +3512,7 @@ const predation: PhaseStrats[] = [
             role: 'Tank',
             party: 1,
             description: {
-              naur: 'Invuln Aetheroplasm, or mit it with party',
+              naur: 'Invuln Homing Laser + Aetheroplasm\nOr change spots with OT after Aetheroplasm application to mit it with party',
               lpdu: 'Invuln both Homing Laser + Aetheroplasm on Left (East) side'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3531,7 +3525,7 @@ const predation: PhaseStrats[] = [
             role: 'Tank',
             party: 2,
             description: {
-              naur: 'Take Homing Laser away from party\nInvuln if MT swapped',
+              naur: 'If MT invulning, provoke and stay with party\nIf no invuln, swap spots with MT to take Homing Laser',
               lpdu: 'Hold Ultima on Right (West) side with party'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3544,7 +3538,7 @@ const predation: PhaseStrats[] = [
             role: 'Healer',
             party: 1,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3554,7 +3548,7 @@ const predation: PhaseStrats[] = [
             role: 'Healer',
             party: 2,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3564,7 +3558,7 @@ const predation: PhaseStrats[] = [
             role: 'Melee',
             party: 1,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3574,7 +3568,7 @@ const predation: PhaseStrats[] = [
             role: 'Melee',
             party: 2,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3584,7 +3578,7 @@ const predation: PhaseStrats[] = [
             role: 'Ranged',
             party: 1,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3594,7 +3588,7 @@ const predation: PhaseStrats[] = [
             role: 'Ranged',
             party: 2,
             description: {
-              naur: 'Dodge away from OT',
+              naur: 'Stay away from Homing Laser',
               lpdu: 'Stay Right (West) away from MT'
             },
             imageUrl: './uwu/p4-predation-21.webp',
@@ -3635,7 +3629,7 @@ const annihilation: PhaseStrats[] = [
       {
         mechanic: '1st Orb',
         description:
-          '1st orb spawns where the party stacked for Ifrit\nGaruda tethers a random player',
+          '1st orb spawns SE of Ultima\nGaruda tethers a random player',
         action: 'Soak Ifrit stack, then split',
         notes: {
           naur: '',
@@ -3925,12 +3919,12 @@ const annihilation: PhaseStrats[] = [
     ]
   },
   {
-    phaseName: 'Lasers',
+    phaseName: 'Laser',
     tag: 'p4b',
     mechs: [
       {
-        mechanic: 'Eye of the Storm + Homing Lasers',
-        description: 'Larger Eye of the Storm\nHoming Lasers on OT',
+        mechanic: 'Eye of the Storm + Homing Laser',
+        description: 'Larger Eye of the Storm\nHoming Laser on OT',
         action: 'Healer waits for Searing Wind, then in ASAP',
         strats: [
           {
@@ -3944,8 +3938,8 @@ const annihilation: PhaseStrats[] = [
             role: 'Tank',
             party: 2,
             description: {
-              naur: 'Mit Homing Lasers away from party',
-              lpdu: 'Invuln Homing Lasers away from party'
+              naur: 'Mit Homing Laser away from party',
+              lpdu: 'Invuln Homing Laser away from party'
             },
             imageUrl: './uwu/p4-annihilation-16.webp',
             mask: getCircleMaskUrl(67, 44.5, 7)
@@ -4078,7 +4072,7 @@ const annihilation: PhaseStrats[] = [
           {
             role: 'Tank',
             party: 2,
-            description: 'Homing Lasers next, tank swap if needed',
+            description: 'Homing Lases next, tank swap if needed',
             imageUrl: './uwu/p4-annihilation-21.webp',
             mask: getCircleMaskUrl(67.6, 49.7, 7)
           },
@@ -4835,7 +4829,7 @@ export const uwuFightConfig: FightConfig = {
       value: 'naur',
       label: 'NAUR',
       description:
-        '2-2-1-1 orb soaks (Tanks only on 1st + 2nd orbs). OT mits Post-Annihilation Homing Lasers.',
+        '2-2-1-1 orb soaks (Tanks only on 1st + 2nd orbs). OT mits Post-Annihilation Homing Laser',
       badges: [{ text: 'NA', class: 'na-badge' }]
     },
     {
@@ -4844,7 +4838,7 @@ export const uwuFightConfig: FightConfig = {
       value: 'lpdu',
       label: 'LPDU',
       description:
-        '3-3-1-1 orb soaks (both Tanks + 1 Melee on 1st + 2nd orbs, 1 Tank solo on 3rd + 4th). OT invulns Post-Annihilation Homing Lasers.',
+        '3-3-1-1 orb soaks (both Tanks + 1 Melee on 1st + 2nd orbs, 1 Tank solo on 3rd + 4th). OT invulns Post-Annihilation Homing Laser',
       badges: [{ text: 'EU', class: 'eu-badge' }]
     }
   ],
