@@ -4854,9 +4854,9 @@ export const m12sFightConfig: FightConfig = {
       label: 'Caro/Zenith (a3V)',
       defaults: {
         mortalslayer: 'toxic',
-        replication1: 'caro',
+        replication1: 'static',
         replication2: 'clonezone',
-        idyllic: 'caro'
+        idyllic: 'caroUptime'
       },
       badges: [
         {
