@@ -1008,7 +1008,7 @@ const p1: PhaseStrats[] = [
       {
         mechanic: 'Mesohigh',
         description:
-          'Sisters tether random players from East + West\nTaking a tether cleanses Thermal Low, 4th charge awakens Garuda\nAwoken Downburst has no cast',
+          'Sisters tether random players from East + West\nTaking a tether cleanses Thermal Low, 4th charge awakens Garuda\nAwoken Downburst has no cast, technically a party stack but can be taken alone with mits',
         action: {
           naur: 'OT takes D (West) tether, Caster takes B (East) tether',
           lpdu: 'OT takes B (East) tether, Caster takes D (West) tether'
@@ -1237,7 +1237,7 @@ const p2: PhaseStrats[] = [
       },
       {
         mechanic: 'Hellfire + Vulcan Burst',
-        description: 'Raidwide + KB',
+        description: 'Raidwide + KB\nIf no shields, use KB resist',
         action: 'Keep Ifrit Center facing South\nShield the party to avoid the KB',
         strats: [
           {
@@ -2128,7 +2128,7 @@ const p3: PhaseStrats[] = [
       {
         mechanic: 'Gaols',
         description: {
-          naur: '3 players marked for Gaols\nAutomarker is standard in NA PF',
+          naur: '3 players marked for Gaols\nAutomarker is standard in NA PF\nPF usually drops Gaols on waymarks',
           lpdu: '3 players marked for Gaols'
         },
         action:
@@ -2303,7 +2303,7 @@ const p3: PhaseStrats[] = [
       },
       {
         mechanic: 'Healer Gaol',
-        description: 'Random healer gets gaoled',
+        description: 'Random healer gets gaoled\nLandslide baits on gaoled healer, so free them fast',
         action: 'Break them out ASAP',
         strats: [
           {
@@ -2358,7 +2358,7 @@ const p3: PhaseStrats[] = [
       },
       {
         mechanic: 'Awoken Landslide',
-        description: 'Hits twice',
+        description: 'Baits on gaoled healer, hits twice',
         action: 'Stay out of melee for both hits',
         imageUrl: './uwu/p3-titan-25.webp'
       },
@@ -3028,7 +3028,7 @@ const predation: PhaseStrats[] = [
       },
       {
         mechanic: 'Viscous Aetheroplasm',
-        description: 'Debuff on MT',
+        description: 'Debuff on MT\nResolves as a stack, but can be taken solo with big mits',
         action: 'MT stays away from party',
         strats: [
           {
@@ -3185,7 +3185,7 @@ const predation: PhaseStrats[] = [
       {
         mechanic: 'Bait',
         description: 'Ifrit Eruptions on the 2 farthest players',
-        action: 'Stack on 2nd line from North\n2 designated Ranged bait Eruptions far South',
+        action: 'Stack on 2nd arena line from North\n2 designated Ranged bait Eruptions far South',
         strats: [
           {
             role: 'Tank',
@@ -3936,8 +3936,8 @@ const annihilation: PhaseStrats[] = [
     tag: 'p4b',
     mechs: [
       {
-        mechanic: 'Eye of the Storm + Homing Lasers',
-        description: 'Larger Eye of the Storm\nHoming Lasers on OT',
+        mechanic: 'Eye of the Storm + Homing Laser',
+        description: 'Larger Eye of the Storm\nHoming Laser on OT',
         action: 'Healer waits for Searing Wind, then in ASAP',
         strats: [
           {
@@ -4072,7 +4072,7 @@ const annihilation: PhaseStrats[] = [
       },
       {
         mechanic: 'Knockback',
-        description: 'Eye of the Storm + KB\nLoops until Ultima is below 50%',
+        description: 'Eye of the Storm + KB',
         action: 'Shield the party to avoid the KB',
         strats: [
           {
@@ -4132,7 +4132,12 @@ const annihilation: PhaseStrats[] = [
             mask: getCircleMaskUrl(31.6, 49.3, 9.5)
           }
         ]
-      }
+      },
+      {
+        mechanic: 'Pre-Suppression',
+        description: 'Suppression will cut this sequence short below 50% health',
+        action: 'Homing Laser -> KB + Eye of the Storm -> Diffractive Laser -> Suppression',
+      },
     ]
   }
 ];
@@ -4669,7 +4674,7 @@ const suppression: PhaseStrats[] = [
       {
         mechanic: 'Positioning',
         description:
-          '3 random Viscous Aetheroplasm stacks (targeted mits do not work)\nPrimal order can be Garuda > Ifrit > Titan, Ifrit > Garuda > Titan, or Titan > Ifrit > Garuda',
+          '3 random Viscous Aetheroplasm stacks\nPrimal order can be Garuda > Ifrit > Titan, Ifrit > Garuda > Titan, or Titan > Ifrit > Garuda',
         action: {
           naur: 'Boss North, stack on 2 (North)\nReturn to 2 (North) after Titan or Garuda',
           lpdu: 'Boss North, stack on 1 (North)\nReturn to 1 (North) after Titan or Garuda'
@@ -4753,7 +4758,7 @@ const suppression: PhaseStrats[] = [
         mechanic: 'Garuda',
         description: 'Wicked Wheel + Wicked Tornado, then Feather Rain + raidwide',
         action:
-          'Stack on North edge of Wicked Wheel, in after\nWait for Feather Rain jump before returning',
+          'Stack on edge of Wicked Wheel, in after\nWait for Feather Rain jump before returning',
         imageUrl: './uwu/p4-suppression-20.webp'
       },
       {
@@ -4773,6 +4778,21 @@ const suppression: PhaseStrats[] = [
           lpdu: 'Dodge between 1 (North) and 2 (NW)'
         },
         imageUrl: './uwu/p4-suppression-28.webp'
+      },
+      {
+        mechanic: 'Garuda > Ifrit > Titan',
+        action:
+          'Garuda: Stack on North edge of Wicked Wheel, in after\nWait for Feather Rain, then return North\nIfrit: Start at North, sprint to Northwest\nTitan: Dodge between Northwest and North',
+      },
+      {
+        mechanic: 'Ifrit > Garuda > Titan',
+        action:
+          'Ifrit: Start at North, sprint to Northwest\nGaruda: Stack on Northwest edge of Wicked Wheel, in after\nWait for Feather Rain on A marker, then return North\nTitan: Dodge between North and Northwest',
+      },
+      {
+        mechanic: 'Titan > Ifrit > Garuda',
+        action:
+          'Titan: Dodge between North and Northwest, then reset to North\nIfrit: Start at North, sprint to Northwest\nGaruda: Stack on Northwest edge of Wicked Wheel, in after',
       },
       {
         mechanic: 'Enrage',
