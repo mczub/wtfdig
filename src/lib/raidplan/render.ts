@@ -1,6 +1,6 @@
 // Geometry and layout helpers for RaidplanBoard. Raidplan draws plans with
 // Fabric.js on a 1200x675 canvas; these reproduce the Fabric behaviour the
-// plans rely on (object transforms, text metrics, shape outlines) as SVG.
+// plans rely on (object transforms, text metrics, shape outlines).
 
 import { ABILITY_TEMPLATES } from './abilities.generated';
 import type { RaidplanAttr, RaidplanMeta, RaidplanNode, RaidplanPlan } from './types';
@@ -40,7 +40,7 @@ export function firstBaseline(fontSize: number) {
   return fontSize * FONT_SIZE_MULT * (1 - FONT_SIZE_FRACTION);
 }
 
-type StepView = { arena: RaidplanNode | undefined; nodes: RaidplanNode[] };
+export type StepView = { arena: RaidplanNode | undefined; nodes: RaidplanNode[] };
 const stepViews = new WeakMap<RaidplanPlan, Map<number, StepView>>();
 
 /** Nodes visible on a step, arena first, in the plan's z-order. Cached per plan and step. */
@@ -309,10 +309,169 @@ export function smoothPath(packed: number[]): { d: string; cx: number; cy: numbe
 }
 
 /** Ability SVG body recolored for one node; `prefix` keeps gradient ids unique. */
-export function abilityMarkup(abilityId: string, colorA: string, colorB: string, prefix: string) {
+export function abilityMarkup(
+  abilityId: string,
+  colorA: string,
+  colorB: string,
+  prefix: string,
+  cdnPrefix = ''
+) {
   const template = ABILITY_TEMPLATES[abilityId];
   if (!template) return null;
-  return template.replaceAll('%A%', colorA).replaceAll('%B%', colorB).replaceAll('%P%', prefix);
+  return template
+    .replaceAll('%A%', colorA)
+    .replaceAll('%B%', colorB)
+    .replaceAll('%P%', prefix)
+    .replaceAll('%CDN%', cdnPrefix);
+}
+
+export interface AbilityRadialGradient {
+  cx: number;
+  cy: number;
+  r: number;
+  stops: { offset: number; color: string; opacity: number }[];
+}
+
+export type AbilityPaint = string | { gradientId: string };
+
+export type AbilityOp =
+  | { kind: 'path'; d: string; fill?: AbilityPaint; stroke?: AbilityPaint; strokeWidth?: number }
+  | {
+      kind: 'circle';
+      cx: number;
+      cy: number;
+      r: number;
+      fill?: AbilityPaint;
+      stroke?: AbilityPaint;
+      strokeWidth?: number;
+    }
+  | {
+      kind: 'rect';
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      fill?: AbilityPaint;
+      stroke?: AbilityPaint;
+      strokeWidth?: number;
+    }
+  | { kind: 'image'; x: number; y: number; w: number; h: number; cdnPath: string };
+
+export interface ParsedAbility {
+  ops: AbilityOp[];
+  gradients: Map<string, AbilityRadialGradient>;
+  cdnPaths: string[];
+}
+
+const parsedAbilityCache = new Map<string, ParsedAbility | null>();
+
+function attrVal(attrs: string, name: string): string | undefined {
+  const m = attrs.match(new RegExp(`\\b${name}="([^"]*)"`));
+  return m?.[1];
+}
+
+function parsePaint(raw: string | undefined): AbilityPaint | undefined {
+  if (!raw || raw === 'none') return undefined;
+  const gm = raw.match(/^url\(#([^)]+)\)$/);
+  if (gm) return { gradientId: gm[1] };
+  return raw;
+}
+
+/**
+ * Parse a generated ability SVG template (100x100 viewBox) into structured
+ * draw operations once per abilityId so Canvas2D can draw it without DOM/XML
+ * parsing per instance.
+ */
+export function parseAbility(abilityId: string): ParsedAbility | null {
+  if (parsedAbilityCache.has(abilityId)) return parsedAbilityCache.get(abilityId)!;
+  const template = ABILITY_TEMPLATES[abilityId];
+  if (!template) {
+    parsedAbilityCache.set(abilityId, null);
+    return null;
+  }
+
+  const gradients = new Map<string, AbilityRadialGradient>();
+  for (const gm of template.matchAll(/<radialGradient([^>]*)>([\s\S]*?)<\/radialGradient>/g)) {
+    const attrs = gm[1];
+    const body = gm[2];
+    const id = attrVal(attrs, 'id');
+    if (!id) continue;
+    let cx = Number(attrVal(attrs, 'cx') ?? 0);
+    let cy = Number(attrVal(attrs, 'cy') ?? 0);
+    let r = Number(attrVal(attrs, 'r') ?? 1);
+    const gt = attrVal(attrs, 'gradientTransform') ?? '';
+    const tr = gt.match(/translate\(\s*([\d.-]+)[\s,]+([\d.-]+)\s*\)/);
+    const sc = gt.match(/scale\(\s*([\d.-]+)/);
+    if (tr) {
+      cx = Number(tr[1]) + cx * (sc ? Number(sc[1]) : 1);
+      cy = Number(tr[2]) + cy * (sc ? Number(sc[1]) : 1);
+    }
+    if (sc) r *= Number(sc[1]);
+    const stops: AbilityRadialGradient['stops'] = [];
+    for (const sm of body.matchAll(/<stop([^>]*)\/>/g)) {
+      const sa = sm[1];
+      stops.push({
+        offset: Number(attrVal(sa, 'offset') ?? 0),
+        color: attrVal(sa, 'stop-color') ?? '#000000',
+        opacity: Number(attrVal(sa, 'stop-opacity') ?? 1)
+      });
+    }
+    gradients.set(id, { cx, cy, r, stops });
+  }
+
+  const ops: AbilityOp[] = [];
+  const cdnPaths: string[] = [];
+  const withoutDefs = template.replace(/<defs>[\s\S]*?<\/defs>/g, '');
+  for (const em of withoutDefs.matchAll(/<(path|circle|rect|image)\b([^>]*)\/?>/g)) {
+    const [, tag, attrs] = em;
+    const fill = parsePaint(attrVal(attrs, 'fill'));
+    const stroke = parsePaint(attrVal(attrs, 'stroke'));
+    const swAttr = attrVal(attrs, 'stroke-width');
+    const strokeWidth = swAttr !== undefined ? Number(swAttr) : undefined;
+    if (tag === 'path') {
+      const d = attrVal(attrs, 'd');
+      if (d) ops.push({ kind: 'path', d, fill, stroke, strokeWidth });
+    } else if (tag === 'circle') {
+      ops.push({
+        kind: 'circle',
+        cx: Number(attrVal(attrs, 'cx') ?? 0),
+        cy: Number(attrVal(attrs, 'cy') ?? 0),
+        r: Number(attrVal(attrs, 'r') ?? 0),
+        fill,
+        stroke,
+        strokeWidth
+      });
+    } else if (tag === 'rect') {
+      ops.push({
+        kind: 'rect',
+        x: Number(attrVal(attrs, 'x') ?? 0),
+        y: Number(attrVal(attrs, 'y') ?? 0),
+        w: Number(attrVal(attrs, 'width') ?? 0),
+        h: Number(attrVal(attrs, 'height') ?? 0),
+        fill,
+        stroke,
+        strokeWidth
+      });
+    } else if (tag === 'image') {
+      const href = attrVal(attrs, 'href') ?? attrVal(attrs, 'xlink:href') ?? '';
+      const cdnPath = href.startsWith('%CDN%') ? href.slice('%CDN%'.length) : href;
+      if (cdnPath) {
+        cdnPaths.push(cdnPath);
+        ops.push({
+          kind: 'image',
+          x: Number(attrVal(attrs, 'x') ?? 0),
+          y: Number(attrVal(attrs, 'y') ?? 0),
+          w: Number(attrVal(attrs, 'width') ?? 0),
+          h: Number(attrVal(attrs, 'height') ?? 0),
+          cdnPath
+        });
+      }
+    }
+  }
+
+  const parsed: ParsedAbility = { ops, gradients, cdnPaths };
+  parsedAbilityCache.set(abilityId, parsed);
+  return parsed;
 }
 
 export interface TextRun {
@@ -337,4 +496,183 @@ export function styledLines(text: string, styles: RaidplanAttr['styles']): TextR
     }
     return runs;
   });
+}
+
+export function visibleColor(c: string | null | undefined): c is string {
+  return !!c && c.trim() !== '' && c.toLowerCase() !== 'transparent';
+}
+
+/** Waypoint backgrounds: A/1 red, B/2 yellow, C/3 blue, D/4 purple. */
+export const WAYPOINT_RGB: Record<string, string> = {
+  b: '255,255,198',
+  '2': '255,255,198',
+  c: '150,203,247',
+  '3': '150,203,247',
+  d: '197,148,250',
+  '4': '197,148,250'
+};
+
+export function shapeOutline(node: RaidplanNode, p: Placement, w: number, h: number): string {
+  switch (node.type) {
+    case 'rect':
+      return `M${-w / 2},${-h / 2}h${w}v${h}h${-w}Z`;
+    case 'circle':
+      return circlePath(w / 2, node.attr);
+    case 'triangle':
+      return `M${polygonPoints(node.attr.sides, w, h)}Z`;
+    case 'arrow':
+      return `M${arrowPoints(p.sx, p.sy)}Z`;
+  }
+  return '';
+}
+
+export interface LabelSpec {
+  text: string;
+  font?: string;
+  fontSize: number;
+  color: string;
+  stroke?: string | null;
+  strokeWidth: number;
+  background?: string | null;
+  position: string;
+  gap: number;
+}
+
+export function markerLabel(a: RaidplanAttr): LabelSpec {
+  return {
+    text: (a.text || '').slice(0, 32),
+    font: a.font,
+    fontSize: Number.parseInt(String(a.fontSize ?? ''), 10) || 11,
+    color: a.color || '#FFFFFF',
+    stroke: a.labelStroke,
+    strokeWidth: a.labelStrokeWidth || 1,
+    background: a.labelBackground === undefined ? '#00000080' : a.labelBackground,
+    position: a.labelPosition || 'bottom',
+    gap: a.labelGap ?? 2
+  };
+}
+
+export function shapeLabel(a: RaidplanAttr): LabelSpec {
+  return {
+    text: (a.text || '').slice(0, 32),
+    font: a.font,
+    fontSize: Number(a.fontSize) || 32,
+    color: a.color || '#000000',
+    stroke: a.labelStroke,
+    strokeWidth: a.labelStrokeWidth || 1,
+    background: a.labelBackground ?? null,
+    position: a.labelPosition || 'center',
+    gap: a.labelGap ?? 2
+  };
+}
+
+/** Labels are drawn unrotated and unscaled next to the object's scaled box. */
+export function labelLayout(
+  l: LabelSpec,
+  p: Placement,
+  w: number,
+  h: number,
+  measuredTextWidth?: number
+) {
+  const halfW = (w * Math.abs(p.sx)) / 2;
+  const halfH = (h * Math.abs(p.sy)) / 2;
+  const boxH = l.fontSize * 1.13 + 4;
+  let x = p.cx;
+  let y = p.cy;
+  let anchor: 'start' | 'middle' | 'end' = 'middle';
+  if (l.position === 'top') y = p.cy - halfH - l.gap - boxH / 2;
+  else if (l.position === 'bottom') y = p.cy + halfH + l.gap + boxH / 2;
+  else if (l.position === 'left') [x, anchor] = [p.cx - halfW - l.gap - 3, 'end'];
+  else if (l.position === 'right') [x, anchor] = [p.cx + halfW + l.gap + 3, 'start'];
+  const boxW = (measuredTextWidth ?? l.text.length * l.fontSize * 0.55) + 6;
+  const boxX = anchor === 'middle' ? x - boxW / 2 : anchor === 'end' ? x + 3 - boxW : x - 3;
+  return {
+    x,
+    baseline: y - (l.fontSize * 1.13) / 2 + firstBaseline(l.fontSize),
+    anchor,
+    box: { x: boxX, y: y - boxH / 2, w: boxW, h: boxH }
+  };
+}
+
+/** Normalized marker labels that count as the same player slot. */
+const ROLE_ALIASES: Record<string, string[]> = {
+  MT: ['MT', 'T1'],
+  OT: ['OT', 'T2', 'ST'],
+  H1: ['H1'],
+  H2: ['H2'],
+  M1: ['M1', 'D1'],
+  M2: ['M2', 'D2'],
+  R1: ['R1', 'D3'],
+  R2: ['R2', 'D4']
+};
+
+export interface SpotlightCircle {
+  x: number;
+  y: number;
+  r: number;
+}
+
+export function spotlightsForStep(view: StepView, highlight: string[]): SpotlightCircle[] {
+  if (!highlight.length) return [];
+  const wanted = new Set(
+    highlight.flatMap((h) => ROLE_ALIASES[h.toUpperCase()] ?? [h.toUpperCase()])
+  );
+  return view.nodes
+    .filter((n) => n.type === 'marker' && wanted.has((n.attr.text || '').trim().toUpperCase()))
+    .map((n) => {
+      const w = n.meta.size?.w ?? 84;
+      const h = n.meta.size?.h ?? 84;
+      const p = placement(n.meta, w, h);
+      const size = Math.max(w * Math.abs(p.sx), h * Math.abs(p.sy));
+      // Nudge down so the circle takes in the label under the marker
+      return { x: p.cx, y: p.cy + 6, r: size / 2 + 22 };
+    });
+}
+
+/** Compute destination rectangle matching SVG preserveAspectRatio (meet, slice, or none). */
+export function fitImageRect(
+  imgW: number,
+  imgH: number,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number,
+  mode: 'meet' | 'slice' | 'none',
+  hAlign = 'center',
+  vAlign = 'center'
+): { x: number; y: number; w: number; h: number } {
+  if (mode === 'none' || imgW <= 0 || imgH <= 0) {
+    return { x: boxX, y: boxY, w: boxW, h: boxH };
+  }
+  const scale =
+    mode === 'meet' ? Math.min(boxW / imgW, boxH / imgH) : Math.max(boxW / imgW, boxH / imgH);
+  const w = imgW * scale;
+  const h = imgH * scale;
+  const hf = hAlign === 'left' ? 0 : hAlign === 'right' ? 1 : 0.5;
+  const vf = vAlign === 'top' ? 0 : vAlign === 'bottom' ? 1 : 0.5;
+  return {
+    x: boxX + (boxW - w) * hf,
+    y: boxY + (boxH - h) * vf,
+    w,
+    h
+  };
+}
+
+/**
+ * Exact 16:9 canvas backing-store buckets. Small cheatsheet cards stay at
+ * 800x450 (~1.44 MB VRAM) while full-size views scale up to 1200x675 or
+ * 1600x900, avoiding redraws during minor container resizes.
+ */
+export function canvasSizeForWidth(physicalPx: number): {
+  width: number;
+  height: number;
+  scale: number;
+} {
+  if (physicalPx > 0 && physicalPx <= 800) {
+    return { width: 800, height: 450, scale: 800 / CANVAS_W };
+  }
+  if (physicalPx > 1200) {
+    return { width: 1600, height: 900, scale: 1600 / CANVAS_W };
+  }
+  return { width: CANVAS_W, height: CANVAS_H, scale: 1 };
 }

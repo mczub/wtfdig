@@ -60,8 +60,16 @@
     onToggleMits = undefined,
     mitPanel = undefined,
     mitControls = undefined,
+    paused = false,
     currentTab = $bindable()
   }: Props = $props();
+
+  // Defer strat re-renders while a fullscreen modal (e.g. cheatsheet) covers the page.
+  let pausedStrat = $state.raw<typeof individualStrat>();
+  $effect(() => {
+    if (!paused) pausedStrat = individualStrat;
+  });
+  let activeStrat = $derived(paused ? (pausedStrat ?? individualStrat) : individualStrat);
 
   // The mit panel scrolls with the page until its sticky wrapper sticks (it has been
   // pushed below the in-flow sentinel before it); only then is its height capped and
@@ -105,7 +113,7 @@
 
   function getDefaultCollapsibleState() {
     const newState: Record<string, boolean> = {};
-    individualStrat.forEach((phase: any, index: number) => {
+    activeStrat.forEach((phase: any, index: number) => {
       if (phase?.phaseName) {
         newState[phaseKey(phase, index)] = true;
       }
@@ -118,7 +126,7 @@
   let collapsibleState = $state<Record<string, boolean>>(getDefaultCollapsibleState());
 
   $effect(() => {
-    individualStrat;
+    activeStrat;
     collapsibleState = getDefaultCollapsibleState();
   });
 
@@ -203,7 +211,7 @@
 
   let isAllExpanded = $derived(
     (visibleStratDifferences.length === 0 || (collapsibleState[STRATDIFF_KEY] ?? true)) &&
-      individualStrat
+      activeStrat
         .map((phase: any, index: number) => ({ phase, index }))
         .filter(({ phase }) => isPhaseVisible(phase))
         .every(({ phase, index }) => collapsibleState[phaseKey(phase, index)])
@@ -212,7 +220,7 @@
   function toggleAll() {
     const newState = !isAllExpanded;
     if (visibleStratDifferences.length > 0) collapsibleState[STRATDIFF_KEY] = newState;
-    individualStrat.forEach((phase: any, index: number) => {
+    activeStrat.forEach((phase: any, index: number) => {
       if (!phase?.phaseName || !isPhaseVisible(phase)) return;
       collapsibleState[phaseKey(phase, index)] = newState;
     });
@@ -461,7 +469,7 @@
     {/if}
 
     <div class="space-y-8 lg:space-y-12">
-      {#each individualStrat as phase, i (phase.phaseName + '-' + i)}
+      {#each activeStrat as phase, i (phase.phaseName + '-' + i)}
         {#if tabTags && tabTags[tab] && useMainPageTabs ? tabTags[tab].includes(phase.tag) : true}
           {#if phase?.mechs}
             <Collapsible.Root
@@ -580,13 +588,12 @@
                     <!-- With descriptions hidden, a tile with nothing else to show would
                      render as just a title - hide it instead. -->
                     {#if showDescriptions || !separateDescriptionAction || hasOtherContent}
-                      {#key [spotlight, alignment]}
-                        <article
-                          class="card border border-surface-700/50 shadow-md hover:shadow-xl transition-all duration-300 rounded-xl overflow-hidden flex flex-col h-full group relative"
-                          class:col-span-2={mech.alignmentImages && mech.alignmentImages[alignment]}
-                          class:xl:col-span-2={mech.alignmentImages &&
-                            mech.alignmentImages[alignment]}
-                        >
+                      <article
+                        class="card border border-surface-700/50 shadow-md hover:shadow-xl transition-all duration-300 rounded-xl overflow-hidden flex flex-col h-full group relative"
+                        class:col-span-2={mech.alignmentImages && mech.alignmentImages[alignment]}
+                        class:xl:col-span-2={mech.alignmentImages &&
+                          mech.alignmentImages[alignment]}
+                      >
                           <button
                             class="flex flex-col h-full text-left w-full"
                             type="button"
@@ -750,7 +757,6 @@
                             </div>
                           </button>
                         </article>
-                      {/key}
                     {/if}
                   {/each}
                 </div>

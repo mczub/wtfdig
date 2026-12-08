@@ -2,7 +2,9 @@ import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('$lib/raidplan/abilities.generated', () => ({
   ABILITY_TEMPLATES: {
-    'ff-test': '<circle id="%P%RaidPlan_01_1" fill="%A%"/><path fill="%B%"/>'
+    'ff-test': '<circle id="%P%RaidPlan_01_1" fill="%A%"/><path fill="%B%"/>',
+    'ff-grad':
+      '<g fill="none"><path d="M0 0L100 100" fill="url(#%P%g1)"/><image x="27" y="26" width="46" height="47.8" href="%CDN%game/ffxiv/ability/ff-boss-icon.png"/><defs><radialGradient id="%P%g1" cx="0" cy="0" r="1" gradientTransform="translate(50 50) rotate(90) scale(50)"><stop offset="0.77" stop-color="%B%" stop-opacity="0"/><stop offset="1" stop-color="%B%"/></radialGradient></defs></g>'
   }
 }));
 
@@ -10,11 +12,15 @@ import { emojiCodepoints, markerAssetPath } from '$lib/raidplan/assets';
 import { isRaidplanImage, parseRaidplanImage, raidplanImage } from '$lib/raidplan/image';
 import {
   abilityMarkup,
+  canvasSizeForWidth,
+  fitImageRect,
   nodesForStep,
   normalizeNode,
+  parseAbility,
   placement,
   polygonPoints,
   smoothPath,
+  spotlightsForStep,
   styledLines,
   withAlpha
 } from '$lib/raidplan/render';
@@ -141,5 +147,74 @@ describe('helpers', () => {
     );
     expect(emojiCodepoints('⚽')).toBe('26bd');
     expect(emojiCodepoints('❤️')).toBe('2764');
+  });
+
+  test('parseAbility extracts ops, radial gradients, and externalized images', () => {
+    const parsed = parseAbility('ff-grad');
+    expect(parsed).not.toBeNull();
+    expect(parsed!.cdnPaths).toEqual(['game/ffxiv/ability/ff-boss-icon.png']);
+    expect(parsed!.gradients.get('%P%g1')).toEqual({
+      cx: 50,
+      cy: 50,
+      r: 50,
+      stops: [
+        { offset: 0.77, color: '%B%', opacity: 0 },
+        { offset: 1, color: '%B%', opacity: 1 }
+      ]
+    });
+    expect(parsed!.ops).toEqual([
+      {
+        kind: 'path',
+        d: 'M0 0L100 100',
+        fill: { gradientId: '%P%g1' },
+        stroke: undefined,
+        strokeWidth: undefined
+      },
+      {
+        kind: 'image',
+        x: 27,
+        y: 26,
+        w: 46,
+        h: 47.8,
+        cdnPath: 'game/ffxiv/ability/ff-boss-icon.png'
+      }
+    ]);
+    expect(parseAbility('ff-missing')).toBeNull();
+  });
+
+  test('fitImageRect matches SVG meet/slice/none alignment', () => {
+    // 100x100 square centered inside 200x100 box
+    expect(fitImageRect(100, 100, -100, -50, 200, 100, 'meet', 'center', 'center')).toEqual({
+      x: -50,
+      y: -50,
+      w: 100,
+      h: 100
+    });
+    // 100x100 square sliced to cover 200x100 box, aligned to bottom
+    expect(fitImageRect(100, 100, -100, -50, 200, 100, 'slice', 'center', 'bottom')).toEqual({
+      x: -100,
+      y: -150,
+      w: 200,
+      h: 200
+    });
+    expect(fitImageRect(100, 100, 0, 0, 200, 100, 'none')).toEqual({ x: 0, y: 0, w: 200, h: 100 });
+  });
+
+  test('canvasSizeForWidth picks exact 16:9 buckets', () => {
+    expect(canvasSizeForWidth(500)).toEqual({ width: 800, height: 450, scale: 800 / 1200 });
+    expect(canvasSizeForWidth(1000)).toEqual({ width: 1200, height: 675, scale: 1 });
+    expect(canvasSizeForWidth(1800)).toEqual({ width: 1600, height: 900, scale: 1600 / 1200 });
+    expect(canvasSizeForWidth(0)).toEqual({ width: 1200, height: 675, scale: 1 });
+  });
+
+  test('spotlightsForStep resolves role aliases', () => {
+    const view = {
+      arena: undefined,
+      nodes: [
+        node('marker', { text: 'T2' }, { pos: { x: 300, y: 200 }, size: { w: 84, h: 84 } }),
+        node('marker', { text: 'H1' }, { pos: { x: 500, y: 400 }, size: { w: 84, h: 84 } })
+      ]
+    };
+    expect(spotlightsForStep(view, ['OT'])).toEqual([{ x: 300, y: 206, r: 64 }]);
   });
 });

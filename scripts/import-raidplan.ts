@@ -35,9 +35,10 @@ const SUPPORTED_VERSION = 2;
 
 const RASTER_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
 
-// Arena images are drawn into raidplan's 1200x675 canvas; keep enough pixels for
-// 2x screens and the 2x PNG copy, and no more (uploads are often 2500px+ JPEGs).
-const ARENA_MAX = { width: 2400, height: 1350 };
+// Arena images are drawn into raidplan's 1200x675 canvas; 1440x810 (1.2x)
+// stays crisp in the fullscreen preview modal while keeping decoded RGBA
+// textures ~2.5-3.5x smaller than 2400x1350 uploads.
+const ARENA_MAX = { width: 1440, height: 810 };
 const ARENA_WEBP_QUALITY = 82;
 
 async function fetchOk(url: string): Promise<Response> {
@@ -197,13 +198,14 @@ async function importPlan(input: string) {
 }
 
 /**
- * Turn each ability SVG into a template the renderer can recolor per node.
- * Raidplan tags recolorable elements with ids like RaidPlan_<n>_<colorId>;
+ * Turn each ability SVG into a compact template the renderer can recolor per
+ * node. Raidplan tags recolorable elements with ids like RaidPlan_<n>_<colorId>;
  * colorId 1 takes the node's colorA and 2 its colorB (fill if the element has
- * one, else stroke; gradient stops for gradients). Ids get a %P% prefix so
- * several instances on one board don't collide.
+ * one, else stroke; gradient stops for gradients). Embedded base64 PNGs (such
+ * as ff-boss) are extracted to sibling static files (%CDN%...) so browsers
+ * decode and share one texture instead of duplicating base64 per instance.
  */
-function abilityTemplate(svg: string): string {
+function abilityTemplate(id: string, svg: string, abilityDirRel: string): string {
   const rootTag = svg.match(/<svg[^>]*>/)?.[0] ?? '';
   // Paint attributes on the root (usually fill="none") are inherited, so keep them on a wrapper
   const rootPaint = [...rootTag.matchAll(/\s(fill|stroke|stroke-width)="[^"]*"/g)]
@@ -215,11 +217,12 @@ function abilityTemplate(svg: string): string {
     .replace(/<\/svg>\s*$/, '')
     .trim();
   const placeholder = (colorId: string) => (colorId === '1' ? '%A%' : '%B%');
-  const body = inner
+  let iconIndex = 0;
+  let body = inner
     .replace(
       /<(linearGradient|radialGradient)([^>]*id="RaidPlan_\d+_(\d)"[^>]*)>([\s\S]*?)<\/\1>/g,
-      (_m, tag, attrs, colorId, body) =>
-        `<${tag}${attrs}>${body.replace(/stop-color="[^"]*"/g, `stop-color="${placeholder(colorId)}"`)}</${tag}>`
+      (_m, tag, attrs, colorId, gBody) =>
+        `<${tag}${attrs}>${gBody.replace(/stop-color="[^"]*"/g, `stop-color="${placeholder(colorId)}"`)}</${tag}>`
     )
     .replace(/<(\w+)([^>]*\bid="RaidPlan_\d+_(\d)"[^>]*)>/g, (m, tag, attrs, colorId) => {
       if (tag.endsWith('Gradient')) return m;
@@ -234,35 +237,112 @@ function abilityTemplate(svg: string): string {
       if (!/\bfill="/.test(attrs) && !rootFillNone) return `<${tag} fill="${color}"${attrs}>`;
       return m;
     })
+    .replace(/(?:xlink:)?href="data:image\/(png|webp|jpeg);base64,([^"]+)"/g, (_m, ext, b64) => {
+      const suffix = iconIndex++ === 0 ? '' : `-${iconIndex}`;
+      const rel = `${abilityDirRel}/${id}-icon${suffix}.${ext}`;
+      write(localPaths.cdn(rel), Buffer.from(b64, 'base64'));
+      return `href="%CDN%${rel}"`;
+    })
     .replace(/\bid="/g, 'id="%P%')
     .replace(/url\(#/g, 'url(#%P%')
     .replace(/href="#/g, 'href="#%P%');
+
+  const roundPathD = (s: string) =>
+    s.replace(/\bd="([^"]+)"/g, (_m, d: string) => {
+      const rounded = d.replace(/\d+\.\d{2,}/g, (n) => String(Math.round(parseFloat(n) * 10) / 10));
+      return `d="${rounded}"`;
+    });
+
+  // Merge repeated same-fill paths (e.g. ff-push's 18 chevrons -> 2 paths) when there are no defs
+  if (!body.includes('<defs>')) {
+    const pathRe = /<path\b[^>]*\bd="([^"]+)"[^>]*\bfill="([^"]+)"[^>]*\/>/g;
+    const matches = [...body.matchAll(pathRe)];
+    if (matches.length > 2) {
+      const byFill = new Map<string, string[]>();
+      for (const m of matches) {
+        const fill = m[2];
+        const list = byFill.get(fill) ?? [];
+        list.push(m[1].replace(/\d+\.\d{2,}/g, (n) => String(Math.round(parseFloat(n) * 10) / 10)));
+        byFill.set(fill, list);
+      }
+      const rest = body
+        .replace(pathRe, '')
+        .replace(/\s*id="%P%[^"]*"/g, '')
+        .trim();
+      const merged = [...byFill.entries()]
+        .map(([fill, ds]) => `<path d="${ds.join(' ')}" fill="${fill}"/>`)
+        .join('');
+      body = rest ? `${rest}\n${merged}` : merged;
+    } else {
+      body = roundPathD(body);
+    }
+  } else {
+    body = roundPathD(body);
+  }
+
+  // Drop ids that nothing references via url(#...) or href="#..."
+  if (!body.includes('url(#') && !body.includes('href="#')) {
+    body = body.replace(/\s*id="%P%[^"]*"/g, '');
+  }
+
   return rootPaint ? `<g${rootPaint}>${body}</g>` : body;
 }
 
 function writeAbilities() {
-  const dir = join(OUT, 'cdn', dirname(abilityAssetPath('x')));
+  const abilityDirRel = dirname(abilityAssetPath('x')).replace(/\\/g, '/');
+  const dir = join(OUT, 'cdn', abilityDirRel);
   if (!existsSync(dir)) return;
   const entries = readdirSync(dir)
     .filter((f) => f.endsWith('.svg'))
     .sort()
     .map((f) => {
-      const template = abilityTemplate(readFileSync(join(dir, f), 'utf8'));
-      return `  ${JSON.stringify(f.replace(/\.svg$/, ''))}: ${JSON.stringify(template)}`;
+      const id = f.replace(/\.svg$/, '');
+      const template = abilityTemplate(id, readFileSync(join(dir, f), 'utf8'), abilityDirRel);
+      return `  ${JSON.stringify(id)}: ${JSON.stringify(template)}`;
     });
   writeFileSync(
     ABILITIES_TS,
     `// Generated by scripts/import-raidplan.ts - do not edit by hand.\n` +
-      `// Ability SVG bodies (100x100 viewBox) with %A%/%B% color and %P% id placeholders.\n` +
+      `// Ability SVG bodies (100x100 viewBox) with %A%/%B% color, %P% id, and %CDN% asset placeholders.\n` +
       `export const ABILITY_TEMPLATES: Record<string, string> = {\n${entries.join(',\n')}\n};\n`
   );
   console.log(`Wrote ${entries.length} ability templates`);
 }
 
+async function optimizeArenas() {
+  const dir = join(OUT, 'arena');
+  if (!existsSync(dir)) return;
+  let saved = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.webp'))) {
+    const abs = join(dir, f);
+    const data = readFileSync(abs);
+    const meta = await sharp(data).metadata();
+    if ((meta.width ?? 0) <= ARENA_MAX.width && (meta.height ?? 0) <= ARENA_MAX.height) continue;
+    const resized = await sharp(data)
+      .resize({ ...ARENA_MAX, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: ARENA_WEBP_QUALITY })
+      .toBuffer();
+    if (resized.length < data.length) {
+      writeFileSync(abs, resized);
+      saved += data.length - resized.length;
+      const next = await sharp(resized).metadata();
+      console.log(
+        `  ${f}: ${meta.width}x${meta.height} (${(data.length / 1024).toFixed(0)} KB) -> ${next.width}x${next.height} (${(resized.length / 1024).toFixed(0)} KB)`
+      );
+    }
+  }
+  console.log(`Arena optimization saved ${(saved / 1024).toFixed(1)} KB on disk`);
+}
+
 const inputs = process.argv.slice(2);
 if (!inputs.length) {
-  console.error('usage: bun scripts/import-raidplan.ts <code|url> [...]');
+  console.error('usage: bun scripts/import-raidplan.ts <code|url> [...] | --rebuild-assets');
   process.exit(1);
 }
-for (const input of inputs) await importPlan(input);
-writeAbilities();
+if (inputs.includes('--rebuild-assets')) {
+  await optimizeArenas();
+  writeAbilities();
+} else {
+  for (const input of inputs) await importPlan(input);
+  writeAbilities();
+}

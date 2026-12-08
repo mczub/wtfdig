@@ -9,15 +9,21 @@
   import type { RaidplanPlan } from '$lib/raidplan/types';
 
   const planCache = new Map<string, Promise<RaidplanPlan>>();
+  const resolvedPlanCache = new Map<string, RaidplanPlan>();
 
   /** Fetch a plan snapshot from static/raidplan, once per page load. */
   function loadPlan(code: string): Promise<RaidplanPlan> {
     let cached = planCache.get(code);
     if (!cached) {
-      cached = fetch(`${base}/raidplan/${localPaths.plan(code)}`).then((r) => {
-        if (!r.ok) throw new Error(`raidplan snapshot ${code}: ${r.status}`);
-        return r.json() as Promise<RaidplanPlan>;
-      });
+      cached = fetch(`${base}/raidplan/${localPaths.plan(code)}`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`raidplan snapshot ${code}: ${r.status}`);
+          return r.json() as Promise<RaidplanPlan>;
+        })
+        .then((p) => {
+          resolvedPlanCache.set(code, p);
+          return p;
+        });
       cached.catch(() => planCache.delete(code));
       planCache.set(code, cached);
     }
@@ -59,17 +65,31 @@
   }: Props = $props();
 
   const ref = $derived(parseRaidplanImage(src));
+  // Synchronous cache hit avoids a placeholder flash and double mount when
+  // switching tabs or opening the cheatsheet/modal for an already-loaded plan.
+  const cachedPlan = $derived(ref ? resolvedPlanCache.get(ref.code) : undefined);
   // Raw: plans are large read-only JSON, and a deep proxy makes every node read slow
-  let plan = $state.raw<RaidplanPlan>();
+  let loadedPlan = $state.raw<RaidplanPlan>();
+  let loadedCode = $state<string>();
   let failed = $state(false);
+  const plan = $derived(cachedPlan ?? (ref && loadedCode === ref.code ? loadedPlan : undefined));
 
   $effect(() => {
     const code = ref?.code;
     if (!code) return;
+    if (resolvedPlanCache.has(code)) {
+      failed = false;
+      return;
+    }
     let cancelled = false;
     failed = false;
     loadPlan(code)
-      .then((p) => !cancelled && (plan = p))
+      .then((p) => {
+        if (!cancelled) {
+          loadedPlan = p;
+          loadedCode = code;
+        }
+      })
       .catch((e) => {
         console.warn(e);
         if (!cancelled) failed = true;
@@ -88,7 +108,7 @@
 </script>
 
 <div
-  class="relative {fit === 'contain'
+  class="relative [contain:layout_style_paint] {fit === 'contain'
     ? 'w-full h-full'
     : maxHeight
       ? 'w-fit max-w-full'

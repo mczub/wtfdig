@@ -695,6 +695,7 @@
                 maxTwoColumns={hasMitPlans && mitsOpen}
                 mitsOpen={hasMitPlans ? mitsOpen : undefined}
                 onToggleMits={hasMitPlans ? () => (mitsOpen = !mitsOpen) : undefined}
+                paused={cheatsheetOpenState}
                 bind:currentTab
               >
                 {#snippet mitControls()}

@@ -1093,8 +1093,7 @@
   open={cheatsheetOpenState}
   onOpenChange={(e) => (cheatsheetOpenState = e.open)}
   contentBase="card bg-surface-100-900 p-0 space-y-0 shadow-xl flex flex-row h-full w-full max-w-none max-h-none overflow-hidden rounded-none"
-  contentClasses={imageOpenState ? 'blur-sm' : ''}
-  backdropClasses="backdrop-blur-sm"
+  backdropClasses="backdrop-blur-none"
 >
   {#snippet content()}
     <!-- Collapsible Sidebar (no width when closed; expand button moves to header) -->
@@ -1506,7 +1505,7 @@
           {@const stacked = textPlacement === 'stacked' && (showHeader || showBottom)}
           {@const buttonHeight = stacked ? cardHeight + stackedPad : cardHeight}
           <button
-            class={`card border border-surface-700 overflow-hidden bg-surface-950 hover:border-surface-500 transition-colors cursor-pointer group shrink-0 ${stacked ? 'flex flex-col' : 'relative'}`}
+            class="card border border-surface-700 overflow-hidden bg-surface-950 hover:border-surface-500 transition-colors cursor-pointer group shrink-0 relative flex flex-col"
             style:width="{cardWidth}px"
             style:height="{buttonHeight}px"
             onclick={() => openImageModal(phase, mech)}
@@ -1615,37 +1614,10 @@
               </div>
             {/snippet}
 
-            {#if stacked}
-              {#if showHeader}
-                {@render headerBlock(true)}
-              {/if}
-              <div class="relative flex-1 min-h-0 overflow-hidden">
-                {#if isRaidplanImage(imgUrl)}
-                  <div class="absolute inset-0">
-                    <RaidplanImage
-                      src={imgUrl}
-                      alt={headerName}
-                      spotlight={spotlight && showSpotlight}
-                      {mask}
-                      fit="contain"
-                    />
-                  </div>
-                {:else if imgUrl}
-                  <img
-                    class="absolute inset-0 w-full h-full object-contain"
-                    src={imgUrl}
-                    alt={headerName}
-                    onload={(e) => handleImageLoad(e, imgUrl)}
-                  />
-                  {#if spotlight && showSpotlight && mask}
-                    <SpotlightOverlay {mask} imageWidth={dims?.width} imageHeight={dims?.height} />
-                  {/if}
-                {/if}
-              </div>
-              {#if showBottom}
-                {@render bottomBlock(true)}
-              {/if}
-            {:else}
+            {#if stacked && showHeader}
+              {@render headerBlock(true)}
+            {/if}
+            <div class={stacked ? 'relative flex-1 min-h-0 overflow-hidden' : 'absolute inset-0'}>
               {#if isRaidplanImage(imgUrl)}
                 <div class="absolute inset-0">
                   <RaidplanImage
@@ -1667,12 +1639,15 @@
                   <SpotlightOverlay {mask} imageWidth={dims?.width} imageHeight={dims?.height} />
                 {/if}
               {/if}
-              {#if showHeader}
-                {@render headerBlock(false)}
-              {/if}
-              {#if showBottom}
-                {@render bottomBlock(false)}
-              {/if}
+            </div>
+            {#if stacked && showBottom}
+              {@render bottomBlock(true)}
+            {/if}
+            {#if !stacked && showHeader}
+              {@render headerBlock(false)}
+            {/if}
+            {#if !stacked && showBottom}
+              {@render bottomBlock(false)}
             {/if}
           </button>
         {/snippet}
