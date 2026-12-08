@@ -36,6 +36,7 @@ import { m11sFightConfig, m11sStrats } from '../../src/routes/74/m11s/data';
 import { m12sFightConfig, m12sStrats } from '../../src/routes/74/m12s/data';
 import { ex8FightConfig, ex8Strats } from '../../src/routes/75/ex8/data';
 import { ucobFightConfig, ucobStrats } from '../../src/routes/ultimates/ucob/data';
+import { uwuFightConfig, uwuStrats } from '../../src/routes/ultimates/uwu/data';
 import { fruFightConfig, fruStrats } from '../../src/routes/ultimates/fru/data';
 
 // ── Registry ───────────────────────────────────────────────────────────────
@@ -66,6 +67,7 @@ export const ALL_FIGHTS: FightEntry[] = [
   { label: 'M12S', config: m12sFightConfig, strats: m12sStrats },
   { label: 'EX8', config: ex8FightConfig, strats: ex8Strats },
   { label: 'UCOB', config: ucobFightConfig, strats: ucobStrats },
+  { label: 'UWU', config: uwuFightConfig, strats: uwuStrats },
   { label: 'FRU', config: fruFightConfig, strats: fruStrats }
 ];
 

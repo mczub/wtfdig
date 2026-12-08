@@ -468,7 +468,7 @@ const p1: PhaseStrats[] = [
     mechs: [
       {
         mechanic: 'N/S Bait',
-        description: 'MT + OT + Regen Healer + Caster N, Regen Healer + Phys Ranged + Melees S',
+        description: 'MT + OT + Regen Healer + Caster N, Shield Healer + Phys Ranged + Melees S',
         strats: [
           {
             role: 'Tank',
@@ -1187,14 +1187,14 @@ const p2: PhaseStrats[] = [
             role: 'Healer',
             party: 1,
             description:
-              'Move mid to prepare for Third Pass\nIf Lightning, end up on North side of center ring\nIf Water, end up on South side of center ring',
+              'Move mid to prepare for Third Pass\nEnd up on North side of center ring',
             imageUrl: './tea/bjcc-20.webp'
           },
           {
             role: 'Healer',
             party: 2,
             description:
-              'Move mid to prepare for Third Pass\nIf Lightning, end up on North side of center ring\nIf Water, end up on South side of center ring',
+              'Move mid to prepare for Third Pass\nEnd up on South side of center ring',
             imageUrl: './tea/bjcc-20.webp'
           },
           {
@@ -1251,13 +1251,13 @@ const p2: PhaseStrats[] = [
           {
             role: 'Healer',
             party: 1,
-            description: 'Chill in your lineup spot on the North or South side of center ring',
+            description: 'Chill in your lineup spot on the North side of center ring',
             imageUrl: './tea/bjcc-22.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Chill in your lineup spot on the North or South side of center ring',
+            description: 'Chill in your lineup spot on the South side of center ring',
             imageUrl: './tea/bjcc-22.webp'
           },
           {
@@ -1306,14 +1306,14 @@ const p2: PhaseStrats[] = [
             role: 'Healer',
             party: 1,
             description:
-              'Stand in your lineup spot on the North or South side of center ring and wait for pass',
+              'Stand in your lineup spot on the North side of center ring and wait for pass',
             imageUrl: './tea/bjcc-23.webp'
           },
           {
             role: 'Healer',
             party: 2,
             description:
-              'Stand in your lineup spot on the North or South side of center ring and wait for pass',
+              'Stand in your lineup spot on the South side of center ring and wait for pass',
             imageUrl: './tea/bjcc-23.webp'
           },
           {
