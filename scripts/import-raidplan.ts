@@ -334,6 +334,31 @@ async function optimizeArenas() {
   console.log(`Arena optimization saved ${(saved / 1024).toFixed(1)} KB on disk`);
 }
 
+/**
+ * Firefox's Canvas2D drawImage() draws nothing for SVG images whose root <svg>
+ * lacks explicit width/height attributes (Bugzilla #700533). Twemoji SVGs only
+ * ship viewBox="0 0 36 36", so stamp width/height from viewBox when absent.
+ */
+function ensureEmojiSvgDimensions() {
+  const dir = join(OUT, 'emoji');
+  if (!existsSync(dir)) return;
+  let updated = 0;
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.svg'))) {
+    const abs = join(dir, f);
+    const svg = readFileSync(abs, 'utf8');
+    if (/<svg\b[^>]*\bwidth=/.test(svg)) continue;
+    const vb = svg.match(/viewBox="[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)"/);
+    const w = vb?.[1] ?? '36';
+    const h = vb?.[2] ?? '36';
+    const next = svg.replace(/<svg\b/, `<svg width="${w}" height="${h}"`);
+    if (next !== svg) {
+      writeFileSync(abs, next);
+      updated++;
+    }
+  }
+  if (updated > 0) console.log(`Added explicit dimensions to ${updated} emoji SVGs`);
+}
+
 const inputs = process.argv.slice(2);
 if (!inputs.length) {
   console.error('usage: bun scripts/import-raidplan.ts <code|url> [...] | --rebuild-assets');
@@ -341,8 +366,10 @@ if (!inputs.length) {
 }
 if (inputs.includes('--rebuild-assets')) {
   await optimizeArenas();
+  ensureEmojiSvgDimensions();
   writeAbilities();
 } else {
   for (const input of inputs) await importPlan(input);
+  ensureEmojiSvgDimensions();
   writeAbilities();
 }

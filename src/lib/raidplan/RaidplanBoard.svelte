@@ -4,21 +4,23 @@
   and spotlights the matching player markers.
 -->
 <script lang="ts" module>
-  let fontsSettled = false;
-  let fontsPromise: Promise<void> | undefined;
+  const fontsStateByDoc = new WeakMap<Document, 'settled' | Promise<void>>();
 
-  function whenFontsReady(): Promise<void> | null {
-    if (fontsSettled || typeof document === 'undefined' || !document.fonts) return null;
-    if (document.fonts.status === 'loaded') {
-      fontsSettled = true;
+  function whenFontsReady(doc: Document | null | undefined): Promise<void> | null {
+    const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
+    if (!targetDoc || !targetDoc.fonts) return null;
+    const state = fontsStateByDoc.get(targetDoc);
+    if (state === 'settled') return null;
+    if (targetDoc.fonts.status === 'loaded') {
+      fontsStateByDoc.set(targetDoc, 'settled');
       return null;
     }
-    if (!fontsPromise) {
-      fontsPromise = document.fonts.ready.then(() => {
-        fontsSettled = true;
-      });
-    }
-    return fontsPromise;
+    if (state) return state;
+    const promise = targetDoc.fonts.ready.then(() => {
+      fontsStateByDoc.set(targetDoc, 'settled');
+    });
+    fontsStateByDoc.set(targetDoc, promise);
+    return promise;
   }
 </script>
 
@@ -74,7 +76,9 @@
     const ch = wrapEl.clientHeight;
     if (cw <= 0) return;
     const effectiveW = fit === 'contain' && ch > 0 ? Math.min(cw, ch * (CANVAS_W / CANVAS_H)) : cw;
-    const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    const win =
+      wrapEl.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : undefined);
+    const dpr = win ? Math.min(2, win.devicePixelRatio || 1) : 1;
     const next = canvasSizeForWidth(effectiveW * dpr);
     // Only upgrade resolution bucket after initial measure; shrinking or staying
     // in-bucket needs zero redraws and scales purely on the GPU.
@@ -89,20 +93,38 @@
   $effect(() => {
     const el = wrapEl;
     if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
+    const doc = el.ownerDocument;
+    const win = doc?.defaultView;
+    // Boards mounted inside a secondary document (e.g. PipPortal overlay window)
+    // cannot be observed by the host window's IntersectionObserver in Firefox,
+    // and only show a single board anyway — activate immediately.
+    if (!win || doc !== document || typeof win.IntersectionObserver !== 'function') {
       measureTargetSize();
       nearViewport = true;
       return;
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+    const r = el.getBoundingClientRect();
+    const margin = 400;
+    if (
+      (r.width > 0 || r.height > 0) &&
+      r.bottom >= -margin &&
+      r.top <= win.innerHeight + margin &&
+      r.right >= -margin &&
+      r.left <= win.innerWidth + margin
+    ) {
+      measureTargetSize();
+      nearViewport = true;
+      return;
+    }
+    const io = new win.IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
           measureTargetSize();
           nearViewport = true;
         }
       },
-      { rootMargin: '400px' }
+      { rootMargin: `${margin}px` }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -111,9 +133,12 @@
   // Upgrade canvas bucket if a card grows significantly (e.g. toggling 2x2 in cheatsheet).
   $effect(() => {
     const el = wrapEl;
-    if (!el || !nearViewport || typeof ResizeObserver === 'undefined') return;
+    const RO =
+      el?.ownerDocument?.defaultView?.ResizeObserver ??
+      (typeof ResizeObserver !== 'undefined' ? ResizeObserver : undefined);
+    if (!el || !nearViewport || !RO) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const ro = new ResizeObserver(() => {
+    const ro = new RO(() => {
       clearTimeout(timer);
       timer = setTimeout(measureTargetSize, 150);
     });
@@ -133,8 +158,9 @@
     const { width, height } = targetSize;
     if (!nearViewport || !canvas) return;
 
+    const doc = canvas.ownerDocument;
     const token = ++drawToken;
-    const urls = collectStepImageUrls(currentView, assetUrl);
+    const urls = collectStepImageUrls(currentView, assetUrl, doc);
 
     const enqueuePaint = () => {
       if (token !== drawToken) return;
@@ -151,7 +177,7 @@
     }
 
     if (stepHasText(currentView)) {
-      const pendingFonts = whenFontsReady();
+      const pendingFonts = whenFontsReady(doc);
       if (pendingFonts) {
         pendingFonts.then(() => {
           if (token === drawToken && areImagesReady(urls)) enqueuePaint();
@@ -173,18 +199,14 @@
 
 <div
   bind:this={wrapEl}
-  class="relative overflow-hidden bg-black [contain:layout_style_paint] {fit === 'width'
-    ? 'aspect-video'
-    : ''} {className}"
+  class="relative overflow-hidden bg-black {fit === 'width' ? 'aspect-video' : ''} {className}"
   role="img"
   aria-label={ariaLabel ?? `${plan.name} - step ${step + 1}`}
 >
   {#if nearViewport}
     <canvas
       bind:this={canvasEl}
-      width={targetSize.width}
-      height={targetSize.height}
-      class={fit === 'contain' ? 'block w-full h-full object-contain' : 'block w-full h-auto'}
+      class={fit === 'contain' ? 'block w-full h-full object-contain' : 'block w-full h-full'}
       aria-hidden="true"
     ></canvas>
   {/if}

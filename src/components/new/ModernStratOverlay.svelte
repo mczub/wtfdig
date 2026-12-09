@@ -139,6 +139,18 @@
   }
 
   let imgDims = $state<{ width: number; height: number } | null>(null);
+  // Resolve static image URLs against the main page so relative paths work
+  // inside the PIP overlay window (whose document is about:blank in Firefox).
+  const currentImgSrc = $derived.by(() => {
+    const url = current?.imgUrl;
+    if (!url || isRaidplanImage(url)) return url ?? '';
+    if (typeof window === 'undefined') return url;
+    try {
+      return new URL(url, window.location.href).href;
+    } catch {
+      return url;
+    }
+  });
   // Reset measured dims when the displayed image changes so SpotlightOverlay
   // doesn't apply the previous image's natural dimensions to the new one.
   $effect(() => {
@@ -181,7 +193,7 @@
             {:else}
               <img
                 class="absolute inset-0 w-full h-full object-contain"
-                src={current.imgUrl}
+                src={currentImgSrc}
                 alt={current.headerName}
                 onload={onImgLoad}
               />

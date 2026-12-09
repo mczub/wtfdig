@@ -108,7 +108,7 @@
 </script>
 
 <div
-  class="relative [contain:layout_style_paint] {fit === 'contain'
+  class="relative {fit === 'contain'
     ? 'w-full h-full'
     : maxHeight
       ? 'w-fit max-w-full'
@@ -119,6 +119,8 @@
     <svg
       class="block h-auto"
       style={sizerStyle}
+      width={CANVAS_W}
+      height={CANVAS_H}
       viewBox="0 0 {CANVAS_W} {CANVAS_H}"
       aria-hidden="true"
     ></svg>

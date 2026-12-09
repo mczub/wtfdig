@@ -34,44 +34,52 @@ const EXTRA_FONT_CSS: Record<string, string> = {
   MONO: 'https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap',
   WRITTEN: 'https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;700&display=swap'
 };
-const loadedFontSheets = new Set<string>();
+const loadedFontSheetsByDoc = new WeakMap<Document, Set<string>>();
 
-function ensureExtraFont(font?: string) {
+function ensureExtraFont(font?: string, doc?: Document) {
   const key = font === 'COMIC' ? 'WRITTEN' : font;
-  if (!key || !(key in EXTRA_FONT_CSS) || loadedFontSheets.has(key)) return;
-  if (typeof document === 'undefined') return;
-  loadedFontSheets.add(key);
-  const link = document.createElement('link');
+  const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
+  if (!key || !(key in EXTRA_FONT_CSS) || !targetDoc?.head) return;
+  let loaded = loadedFontSheetsByDoc.get(targetDoc);
+  if (!loaded) {
+    loaded = new Set<string>();
+    loadedFontSheetsByDoc.set(targetDoc, loaded);
+  }
+  if (loaded.has(key)) return;
+  loaded.add(key);
+  const link = targetDoc.createElement('link');
   link.rel = 'stylesheet';
   link.href = EXTRA_FONT_CSS[key];
-  document.head.appendChild(link);
+  targetDoc.head.appendChild(link);
 }
 
-// Shared decoded image cache across all boards on the page.
-const resolvedImages = new Map<string, HTMLImageElement>();
+// Shared decoded image cache across all boards on the page (null = failed load).
+const resolvedImages = new Map<string, HTMLImageElement | null>();
 const pendingImages = new Map<string, Promise<HTMLImageElement | null>>();
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
-  const existing = resolvedImages.get(url);
-  if (existing) return Promise.resolve(existing);
+  if (resolvedImages.has(url)) return Promise.resolve(resolvedImages.get(url) ?? null);
   let pending = pendingImages.get(url);
   if (!pending) {
     pending = new Promise<HTMLImageElement | null>((resolve) => {
       const img = new Image();
       img.decoding = 'async';
+      const isSvg = /\.svg(?:$|[?#])/i.test(url);
       img.onload = () => {
         const done = () => {
           resolvedImages.set(url, img);
           pendingImages.delete(url);
           resolve(img);
         };
-        if (typeof img.decode === 'function') {
+        // Skip img.decode() for SVGs: Firefox can stall or throw on unattached SVG decode().
+        if (!isSvg && typeof img.decode === 'function') {
           img.decode().then(done, done);
         } else {
           done();
         }
       };
       img.onerror = () => {
+        resolvedImages.set(url, null);
         pendingImages.delete(url);
         resolve(null);
       };
@@ -82,34 +90,74 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   return pending;
 }
 
-// Cached Path2D instances for static ability SVG paths and freehand paths.
-const abilityPathCache = new Map<string, Path2D>();
-const smoothPathCache = new WeakMap<
-  RaidplanNode,
-  { d: string; cx: number; cy: number; path: Path2D }
+/** Guard drawImage against broken/0x0 images, which throw NS_ERROR_NOT_AVAILABLE in Firefox. */
+function safeDrawImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | null | undefined,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  if (!img || !img.complete || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+  try {
+    ctx.drawImage(img, x, y, w, h);
+  } catch {
+    // Ignore transient/invalid image states so one asset can't abort the rest of the board.
+  }
+}
+
+// Resolve Path2D from the canvas's own window realm so cross-window canvases
+// (e.g. Document PiP overlay in Firefox) never hit WebIDL realm mismatches.
+function path2DCtor(ctx: CanvasRenderingContext2D): typeof Path2D {
+  const win = ctx.canvas.ownerDocument?.defaultView as (Window & typeof globalThis) | null;
+  return win?.Path2D ?? Path2D;
+}
+
+// Cached Path2D instances per realm for static ability SVG paths and freehand paths.
+const abilityPathCacheByRealm = new WeakMap<typeof Path2D, Map<string, Path2D>>();
+const smoothPathCacheByRealm = new WeakMap<
+  typeof Path2D,
+  WeakMap<RaidplanNode, { d: string; cx: number; cy: number; path: Path2D }>
 >();
 
-function getCachedPath2D(d: string): Path2D {
-  let p = abilityPathCache.get(d);
+function getCachedPath2D(ctx: CanvasRenderingContext2D, d: string): Path2D {
+  const Ctor = path2DCtor(ctx);
+  let cache = abilityPathCacheByRealm.get(Ctor);
+  if (!cache) {
+    cache = new Map();
+    abilityPathCacheByRealm.set(Ctor, cache);
+  }
+  let p = cache.get(d);
   if (!p) {
-    p = new Path2D(d);
-    abilityPathCache.set(d, p);
+    p = new Ctor(d);
+    cache.set(d, p);
   }
   return p;
 }
 
-function getSmoothPath(node: RaidplanNode) {
-  let cached = smoothPathCache.get(node);
+function getSmoothPath(ctx: CanvasRenderingContext2D, node: RaidplanNode) {
+  const Ctor = path2DCtor(ctx);
+  let cache = smoothPathCacheByRealm.get(Ctor);
+  if (!cache) {
+    cache = new WeakMap();
+    smoothPathCacheByRealm.set(Ctor, cache);
+  }
+  let cached = cache.get(node);
   if (!cached) {
     const sp = smoothPath(node.attr.points ?? []);
-    cached = { ...sp, path: new Path2D(sp.d) };
-    smoothPathCache.set(node, cached);
+    cached = { ...sp, path: new Ctor(sp.d) };
+    cache.set(node, cached);
   }
   return cached;
 }
 
 /** Collect every external image URL referenced by a step so they can be preloaded in parallel. */
-export function collectStepImageUrls(view: StepView, assetUrl: (rel: string) => string): string[] {
+export function collectStepImageUrls(
+  view: StepView,
+  assetUrl: (rel: string) => string,
+  doc?: Document
+): string[] {
   const urls = new Set<string>();
   if (view.arena?.attr.localImage) {
     urls.add(assetUrl(view.arena.attr.localImage));
@@ -130,7 +178,7 @@ export function collectStepImageUrls(view: StepView, assetUrl: (rel: string) => 
         }
       }
     }
-    if (a.font) ensureExtraFont(a.font);
+    if (a.font) ensureExtraFont(a.font, doc);
   }
   return [...urls];
 }
@@ -196,8 +244,16 @@ function strokeNonScaling(
   inside: boolean,
   dash: number[]
 ) {
-  const canvasPath = new Path2D();
-  canvasPath.addPath(localPath, localMatrix);
+  const Path2DCtor = path2DCtor(ctx);
+  const canvasPath = new Path2DCtor();
+  canvasPath.addPath(localPath, {
+    a: localMatrix.a,
+    b: localMatrix.b,
+    c: localMatrix.c,
+    d: localMatrix.d,
+    e: localMatrix.e,
+    f: localMatrix.f
+  });
   ctx.save();
   ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
   if (inside) {
@@ -245,7 +301,7 @@ function drawArena(
   ctx.translate(CANVAS_W / 2, CANVAS_H / 2);
 
   if (mapMode) {
-    if (img) ctx.drawImage(img, -aw / 2, -ah / 2, aw, ah);
+    safeDrawImage(ctx, img, -aw / 2, -ah / 2, aw, ah);
     ctx.restore();
     return;
   }
@@ -262,7 +318,7 @@ function drawArena(
     ctx.clip();
   }
 
-  if (img) {
+  if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
     const rect = fitImageRect(
       img.naturalWidth || img.width,
       img.naturalHeight || img.height,
@@ -274,7 +330,7 @@ function drawArena(
       hAlign,
       vAlign
     );
-    ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
+    safeDrawImage(ctx, img, rect.x, rect.y, rect.w, rect.h);
   }
 
   if (gridX > 1 || gridY > 1 || gridSpoke > 0 || gridRadial > 0) {
@@ -378,7 +434,8 @@ function drawShape(ctx: CanvasRenderingContext2D, node: RaidplanNode, canvasScal
   const p = placement(node.meta, w, h, 0, a.strokePosition === 'center' ? sw : 0);
   const d = shapeOutline(node, p, w, h);
   if (!d) return;
-  const localPath = new Path2D(d);
+  const Path2DCtor = path2DCtor(ctx);
+  const localPath = new Path2DCtor(d);
   const mat = placementMatrix(node.meta, p);
   const strokeColor = visibleColor(a.stroke) && sw > 0 ? a.stroke : undefined;
   const inside = !!strokeColor && a.strokePosition !== 'center';
@@ -420,10 +477,11 @@ function drawMarker(
   }
   if (a.asset) {
     const img = resolvedImages.get(assetUrl(localPaths.cdn(markerAssetPath(a.asset))));
-    if (img) ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    safeDrawImage(ctx, img, -w / 2, -h / 2, w, h);
   }
   if (visibleColor(border)) {
-    const rectPath = new Path2D();
+    const Path2DCtor = path2DCtor(ctx);
+    const rectPath = new Path2DCtor();
     rectPath.rect(-w / 2, -h / 2, w, h);
     strokeNonScaling(ctx, rectPath, mat, canvasScale, border, 1.3, false, []);
   }
@@ -458,7 +516,7 @@ function drawWaypoint(
     ctx.stroke();
   }
   const img = resolvedImages.get(assetUrl(localPaths.cdn(waypointAssetPath(wayId))));
-  if (img) ctx.drawImage(img, -40, -40, 80, 80);
+  safeDrawImage(ctx, img, -40, -40, 80, 80);
   ctx.restore();
 }
 
@@ -517,14 +575,14 @@ function drawAbility(
   for (const op of parsed.ops) {
     if (op.kind === 'image') {
       const img = resolvedImages.get(assetUrl(localPaths.cdn(op.cdnPath)));
-      if (img) ctx.drawImage(img, op.x, op.y, op.w, op.h);
+      safeDrawImage(ctx, img, op.x, op.y, op.w, op.h);
       continue;
     }
     const fill = resolveAbilityPaint(ctx, op.fill, colorA, colorB, parsed.gradients);
     const stroke = resolveAbilityPaint(ctx, op.stroke, colorA, colorB, parsed.gradients);
 
     if (op.kind === 'path') {
-      const path = getCachedPath2D(op.d);
+      const path = getCachedPath2D(ctx, op.d);
       if (fill) {
         ctx.fillStyle = fill;
         ctx.fill(path);
@@ -772,13 +830,13 @@ function drawEmoji(
   if (!img) return;
   ctx.save();
   applyMatrix(ctx, placementMatrix(node.meta, p));
-  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  safeDrawImage(ctx, img, -w / 2, -h / 2, w, h);
   ctx.restore();
 }
 
 function drawFreehandPath(ctx: CanvasRenderingContext2D, node: RaidplanNode) {
   const a = node.attr;
-  const sp = getSmoothPath(node);
+  const sp = getSmoothPath(ctx, node);
   if (!sp.d) return;
   const sw = a.strokeWidth || 4;
   const p = placement(node.meta, node.meta.size?.w ?? 0, node.meta.size?.h ?? 0, sw);
@@ -796,7 +854,7 @@ function drawFreehandPath(ctx: CanvasRenderingContext2D, node: RaidplanNode) {
   ctx.restore();
 }
 
-let maskScratch: HTMLCanvasElement | undefined;
+const maskScratchByDoc = new WeakMap<Document, HTMLCanvasElement>();
 
 function drawSpotlights(
   ctx: CanvasRenderingContext2D,
@@ -818,9 +876,14 @@ function drawSpotlights(
     ctx.fillStyle = 'rgba(0,0,0,0.55)';
     ctx.fill('evenodd');
   } else {
-    // Use a single reusable scratch canvas for multi-circle cutouts so
-    // overlapping spotlights never double-invert.
-    if (!maskScratch) maskScratch = document.createElement('canvas');
+    // Use a single reusable scratch canvas per document for multi-circle cutouts
+    // so overlapping spotlights never double-invert and PiP windows stay same-doc.
+    const doc = ctx.canvas.ownerDocument ?? document;
+    let maskScratch = maskScratchByDoc.get(doc);
+    if (!maskScratch) {
+      maskScratch = doc.createElement('canvas');
+      maskScratchByDoc.set(doc, maskScratch);
+    }
     if (maskScratch.width !== canvasWidth || maskScratch.height !== canvasHeight) {
       maskScratch.width = canvasWidth;
       maskScratch.height = canvasHeight;
@@ -865,7 +928,7 @@ export function drawBoardToCanvas(
     canvas.width = width;
     canvas.height = height;
   }
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   const scale = width / CANVAS_W;
@@ -915,44 +978,77 @@ export function drawBoardToCanvas(
   }
 }
 
-// Frame-budgeted paint scheduler: when opening the cheatsheet (35-64 boards
-// entering the viewport at once), spread Canvas2D draws across rAF ticks so
-// mid-range/mobile devices stay responsive instead of stalling in one long task.
+// Frame-budgeted paint scheduler keyed per Window: spreads cheatsheet bursts
+// across rAF ticks on the host window AND runs on the PiP window's own rAF so
+// an overlay never stalls when the main tab is backgrounded behind the game.
 const FRAME_BUDGET_MS = 8;
-const paintQueue = new Map<HTMLCanvasElement, () => void>();
-let paintRafId: number | undefined;
+interface WindowPaintQueue {
+  queue: Map<HTMLCanvasElement, () => void>;
+  rafId: number | undefined;
+}
+const queuesByWindow = new WeakMap<Window, WindowPaintQueue>();
 
-function flushPaintQueue() {
-  paintRafId = undefined;
-  const start = performance.now();
-  while (paintQueue.size > 0) {
-    const entry = paintQueue.entries().next().value;
-    if (!entry) break;
-    const [canvas, fn] = entry;
-    paintQueue.delete(canvas);
-    fn();
-    if (performance.now() - start >= FRAME_BUDGET_MS) break;
+function getWindowQueue(win: Window): WindowPaintQueue {
+  let entry = queuesByWindow.get(win);
+  if (!entry) {
+    entry = { queue: new Map(), rafId: undefined };
+    queuesByWindow.set(win, entry);
   }
-  if (paintQueue.size > 0) {
-    paintRafId = requestAnimationFrame(flushPaintQueue);
+  return entry;
+}
+
+function flushWindowQueue(win: Window, state: WindowPaintQueue) {
+  state.rafId = undefined;
+  const start = performance.now();
+  try {
+    while (state.queue.size > 0) {
+      const next = state.queue.entries().next().value;
+      if (!next) break;
+      const [canvas, fn] = next;
+      state.queue.delete(canvas);
+      try {
+        fn();
+      } catch (err) {
+        console.error('[raidplan] canvas paint failed', err);
+      }
+      if (performance.now() - start >= FRAME_BUDGET_MS) break;
+    }
+  } finally {
+    if (state.queue.size > 0) {
+      state.rafId = win.requestAnimationFrame(() => flushWindowQueue(win, state));
+    }
   }
 }
 
+function ownerWindow(canvas: HTMLCanvasElement): Window | undefined {
+  return canvas.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : undefined);
+}
+
 export function scheduleCanvasPaint(canvas: HTMLCanvasElement, fn: () => void) {
-  if (typeof requestAnimationFrame === 'undefined') {
-    fn();
+  const win = ownerWindow(canvas);
+  if (!win || typeof win.requestAnimationFrame !== 'function') {
+    try {
+      fn();
+    } catch (err) {
+      console.error('[raidplan] canvas paint failed', err);
+    }
     return;
   }
-  paintQueue.set(canvas, fn);
-  if (paintRafId === undefined) {
-    paintRafId = requestAnimationFrame(flushPaintQueue);
+  const state = getWindowQueue(win);
+  state.queue.set(canvas, fn);
+  if (state.rafId === undefined) {
+    state.rafId = win.requestAnimationFrame(() => flushWindowQueue(win, state));
   }
 }
 
 export function cancelCanvasPaint(canvas: HTMLCanvasElement) {
-  paintQueue.delete(canvas);
-  if (paintQueue.size === 0 && paintRafId !== undefined) {
-    cancelAnimationFrame(paintRafId);
-    paintRafId = undefined;
+  const win = ownerWindow(canvas);
+  if (!win) return;
+  const state = queuesByWindow.get(win);
+  if (!state) return;
+  state.queue.delete(canvas);
+  if (state.queue.size === 0 && state.rafId !== undefined) {
+    win.cancelAnimationFrame(state.rafId);
+    state.rafId = undefined;
   }
 }

@@ -1514,7 +1514,7 @@
           {@const stacked = textPlacement === 'stacked' && (showHeader || showBottom)}
           {@const buttonHeight = stacked ? cardHeight + stackedPad : cardHeight}
           <button
-            class="card border border-surface-700 overflow-hidden bg-surface-950 hover:border-surface-500 transition-colors cursor-pointer group shrink-0 relative flex flex-col"
+            class={`card border border-surface-700 overflow-hidden bg-surface-950 hover:border-surface-500 transition-colors cursor-pointer group shrink-0 relative ${stacked ? 'flex flex-col items-stretch' : ''}`}
             style:width="{cardWidth}px"
             style:height="{buttonHeight}px"
             onclick={() => openImageModal(phase, mech)}
@@ -1522,7 +1522,7 @@
             {#snippet headerBlock(isStacked: boolean)}
               <div
                 class={isStacked
-                  ? 'shrink-0 bg-surface-900 px-2 pt-1.5 pb-1.5'
+                  ? 'shrink-0 w-full bg-surface-900 px-2 pt-1.5 pb-1.5'
                   : 'absolute top-0 left-0 right-0 bg-surface-950/80 px-2 pt-1.5 pb-1.5 pointer-events-none'}
               >
                 <div class="flex items-center justify-between gap-2">
@@ -1573,7 +1573,7 @@
             {#snippet bottomBlock(isStacked: boolean)}
               <div
                 class={isStacked
-                  ? 'shrink-0 bg-surface-900 px-2 pt-1 pb-1.5 overflow-y-auto text-left'
+                  ? 'shrink-0 w-full bg-surface-900 px-2 pt-1 pb-1.5 overflow-y-auto text-left'
                   : `absolute bottom-0 left-0 right-0 bg-surface-950/80 px-2 pt-1 pb-1.5 overflow-y-auto pointer-events-none text-left ${imgUrl ? 'max-h-[70%]' : ''}`}
               >
                 <div class="pointer-events-auto space-y-1 text-left">
@@ -1626,7 +1626,11 @@
             {#if stacked && showHeader}
               {@render headerBlock(true)}
             {/if}
-            <div class={stacked ? 'relative flex-1 min-h-0 overflow-hidden' : 'absolute inset-0'}>
+            <div
+              class={stacked
+                ? 'relative flex-1 min-h-0 w-full overflow-hidden'
+                : 'absolute inset-0'}
+            >
               {#if isRaidplanImage(imgUrl)}
                 <div class="absolute inset-0">
                   <RaidplanImage

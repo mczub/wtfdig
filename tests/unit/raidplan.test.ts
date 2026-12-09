@@ -9,6 +9,7 @@ vi.mock('$lib/raidplan/abilities.generated', () => ({
 }));
 
 import { emojiCodepoints, markerAssetPath } from '$lib/raidplan/assets';
+import { cancelCanvasPaint, scheduleCanvasPaint } from '$lib/raidplan/canvas';
 import { isRaidplanImage, parseRaidplanImage, raidplanImage } from '$lib/raidplan/image';
 import {
   abilityMarkup,
@@ -216,5 +217,56 @@ describe('helpers', () => {
       ]
     };
     expect(spotlightsForStep(view, ['OT'])).toEqual([{ x: 300, y: 206, r: 64 }]);
+  });
+});
+
+describe('scheduleCanvasPaint', () => {
+  test('uses each canvas ownerDocument window rAF and isolates paint errors', () => {
+    const callbacksA: FrameRequestCallback[] = [];
+    const callbacksB: FrameRequestCallback[] = [];
+    const winA = {
+      requestAnimationFrame: vi.fn((cb: FrameRequestCallback) => callbacksA.push(cb)),
+      cancelAnimationFrame: vi.fn()
+    } as unknown as Window;
+    const winB = {
+      requestAnimationFrame: vi.fn((cb: FrameRequestCallback) => callbacksB.push(cb)),
+      cancelAnimationFrame: vi.fn()
+    } as unknown as Window;
+
+    const canvasA1 = { ownerDocument: { defaultView: winA } } as unknown as HTMLCanvasElement;
+    const canvasA2 = { ownerDocument: { defaultView: winA } } as unknown as HTMLCanvasElement;
+    const canvasB = { ownerDocument: { defaultView: winB } } as unknown as HTMLCanvasElement;
+
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const drawn: string[] = [];
+
+    scheduleCanvasPaint(canvasA1, () => {
+      throw new Error('boom');
+    });
+    scheduleCanvasPaint(canvasA2, () => {
+      drawn.push('A2');
+    });
+    scheduleCanvasPaint(canvasB, () => {
+      drawn.push('B');
+    });
+
+    expect(winA.requestAnimationFrame).toHaveBeenCalledTimes(1);
+    expect(winB.requestAnimationFrame).toHaveBeenCalledTimes(1);
+
+    // Flushing window B paints B independently of window A.
+    callbacksB.shift()!(0);
+    expect(drawn).toEqual(['B']);
+
+    // Flushing window A catches the error in A1 and still paints A2.
+    callbacksA.shift()!(0);
+    expect(drawn).toEqual(['B', 'A2']);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+
+    // Cancelling an un-flushed canvas cancels that window's rAF.
+    scheduleCanvasPaint(canvasB, () => drawn.push('cancelled'));
+    cancelCanvasPaint(canvasB);
+    expect(winB.cancelAnimationFrame).toHaveBeenCalledTimes(1);
+
+    errorSpy.mockRestore();
   });
 });
