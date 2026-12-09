@@ -1,5 +1,13 @@
 <!-- @ts-nocheck -->
 
+<script lang="ts" module>
+  // Persist probed static image dimensions across cheatsheet open/close cycles so
+  // unmounting the cheatsheet while closed doesn't re-probe images on reopen.
+  const cachedImageAspects = new Map<string, number>();
+  const cachedImageDimensions = new Map<string, { width: number; height: number }>();
+  const probedUrls = new Set<string>();
+</script>
+
 <script lang="ts">
   // @ts-nocheck
   import { Modal, Switch, Tabs } from '$lib/components/ui';
@@ -191,12 +199,17 @@
   }
 
   // Track image dimensions for SpotlightOverlay alignment with object-contain
-  let imageDimensions = $state<Map<string, { width: number; height: number }>>(new Map());
+  let imageDimensions = $state<Map<string, { width: number; height: number }>>(
+    new Map(cachedImageDimensions)
+  );
 
   function handleImageLoad(event: Event, imageUrl: string) {
     const img = event.target as HTMLImageElement;
     if (img.naturalWidth && img.naturalHeight) {
-      imageDimensions.set(imageUrl, { width: img.naturalWidth, height: img.naturalHeight });
+      const dims = { width: img.naturalWidth, height: img.naturalHeight };
+      cachedImageDimensions.set(imageUrl, dims);
+      cachedImageAspects.set(imageUrl, img.naturalWidth / img.naturalHeight);
+      imageDimensions.set(imageUrl, dims);
       imageDimensions = new Map(imageDimensions); // Trigger reactivity
     }
   }
@@ -584,14 +597,8 @@
   }
 
   // Cached image aspect ratios (width / height), populated via prefetch
-  let imageAspects = $state<Map<string, number>>(new Map());
+  let imageAspects = $state<Map<string, number>>(new Map(cachedImageAspects));
   let initialPrefetchDone = $state(false);
-  // URLs we've already probed (loaded OR failed). Non-reactive on purpose so
-  // recording a result doesn't re-trigger the prefetch effect. Without this,
-  // a 404 image is never recorded in imageAspects, so each effect re-run (the
-  // effect reassigns imageAspects on completion) re-probes it forever -> a
-  // request storm against missing/renamed images.
-  const probedUrls = new Set<string>();
 
   function getCardImageUrl(phase: any, mech?: any): string | null {
     if (mech?.strats?.[0]?.imageUrl) return mech.strats[0].imageUrl;
@@ -616,9 +623,9 @@
     return Array.from(urls);
   });
 
-  // Prefetch image dimensions on mount / when URL set changes.
+  // Prefetch image dimensions only while the cheatsheet is open.
   $effect(() => {
-    if (!browser) return;
+    if (!browser || !cheatsheetOpenState) return;
     const urls = allImageUrls;
     if (urls.length === 0) {
       initialPrefetchDone = true;
@@ -626,19 +633,21 @@
     }
     let cancelled = false;
     const probes = urls
-      .filter((u) => !isRaidplanImage(u) && !imageAspects.has(u) && !probedUrls.has(u))
+      .filter((u) => !isRaidplanImage(u) && !cachedImageAspects.has(u) && !probedUrls.has(u))
       .map(
         (url) =>
           new Promise<void>((resolve) => {
             probedUrls.add(url);
             const img = new Image();
             img.onload = () => {
-              if (!cancelled && img.naturalWidth > 0 && img.naturalHeight > 0) {
-                imageAspects.set(url, img.naturalWidth / img.naturalHeight);
-                imageDimensions.set(url, {
-                  width: img.naturalWidth,
-                  height: img.naturalHeight
-                });
+              if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                const dims = { width: img.naturalWidth, height: img.naturalHeight };
+                cachedImageAspects.set(url, img.naturalWidth / img.naturalHeight);
+                cachedImageDimensions.set(url, dims);
+                if (!cancelled) {
+                  imageAspects.set(url, img.naturalWidth / img.naturalHeight);
+                  imageDimensions.set(url, dims);
+                }
               }
               resolve();
             };
@@ -652,8 +661,8 @@
     }
     Promise.all(probes).then(() => {
       if (cancelled) return;
-      imageAspects = new Map(imageAspects);
-      imageDimensions = new Map(imageDimensions);
+      imageAspects = new Map(cachedImageAspects);
+      imageDimensions = new Map(cachedImageDimensions);
       initialPrefetchDone = true;
     });
     return () => {

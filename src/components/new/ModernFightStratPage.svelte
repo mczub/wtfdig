@@ -1,14 +1,10 @@
 <script lang="ts">
-  import { getContext, onMount, onDestroy } from 'svelte';
+  import { getContext, onMount, onDestroy, type Component } from 'svelte';
   import { browser } from '$app/environment';
-  import { fade } from 'svelte/transition';
   import type { ToastLike } from '$lib/utils';
-  import { startSolitaireEffect, stopSolitaireEffect } from '$lib/solitaire';
-  import ModernCheatsheet from './ModernCheatsheet.svelte';
+  import BackToTop from '$lib/components/BackToTop.svelte';
   import ModernStratOverlay from './ModernStratOverlay.svelte';
-  import PosterCheatsheet from '../poster/PosterCheatsheet.svelte';
   import {
-    ChevronUp,
     Copy,
     ExternalLink,
     Fullscreen,
@@ -122,21 +118,23 @@
   });
 
   let solitaireActive = $state(false);
+  let solitaireMod: typeof import('$lib/solitaire') | undefined;
 
   async function toggleSolitaire() {
     if (solitaireActive) {
-      stopSolitaireEffect();
+      solitaireMod?.stopSolitaireEffect();
       solitaireActive = false;
     } else {
       solitaireActive = true;
-      await startSolitaireEffect(() => {
+      solitaireMod ??= await import('$lib/solitaire');
+      await solitaireMod.startSolitaireEffect(() => {
         solitaireActive = false;
       });
     }
   }
 
   onDestroy(() => {
-    if (solitaireActive) stopSolitaireEffect();
+    if (solitaireActive) solitaireMod?.stopSolitaireEffect();
   });
   export const toast: ToastLike = getContext('toast');
 
@@ -282,11 +280,26 @@
 
   let innerWidth = $state(0);
   let innerHeight = $state(0);
-  let scrollY = $state(0);
   let isCheatsheetEnabled = $derived(innerWidth > 1024 && innerHeight > 768);
 
   let cheatsheetOpenState = $state(false);
   let posterOpenState = $state(false);
+  let CheatsheetComponent = $state.raw<Component<any>>();
+  let PosterComponent = $state.raw<Component<any>>();
+
+  async function openCheatsheet() {
+    if (!CheatsheetComponent) {
+      CheatsheetComponent = (await import('./ModernCheatsheet.svelte')).default;
+    }
+    cheatsheetOpenState = true;
+  }
+
+  async function openPoster() {
+    if (!PosterComponent) {
+      PosterComponent = (await import('../poster/PosterCheatsheet.svelte')).default;
+    }
+    posterOpenState = true;
+  }
   // Mit panel: open state, plan and job (per role) are persisted per fight.
   function loadMitSetting(key: string) {
     return browser ? localStorage.getItem(`${config.fightKey}-${key}`) : null;
@@ -340,17 +353,13 @@
   let posterOverlayPopIn = $state<() => void>(() => {});
   let posterOverlayIsPopped = $state(false);
   let posterOverlayIsSupported = $state(false);
-
-  function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
 </script>
 
 <svelte:head>
   <title>WTFDIG!? {config.abbreviatedTitle ?? config.title}</title>
 </svelte:head>
 
-<svelte:window bind:innerWidth bind:innerHeight bind:scrollY />
+<svelte:window bind:innerWidth bind:innerHeight />
 <FightStratState fightKey={config.fightKey} strats={effectiveStrats} {stratKeys} {getStratMechs}>
   {#snippet children({
     stratName,
@@ -390,13 +399,13 @@
       stratState
     })}
 
-    {#if config.posterLayout && config.posterEnabled}
+    {#if PosterComponent && config.posterLayout && config.posterEnabled && (posterOpenState || posterOverlayIsPopped)}
       {@const posterJob = formatRoleAbbreviation(normalizedRole, party) as PlayerJob | ''}
       {@const roleOpt = config.roleOptions?.find(
         (o) => o.role === normalizedRole && o.party === party
       )}
       {@const posterJobLabel = roleOpt?.abbrev ?? roleOpt?.label}
-      <PosterCheatsheet
+      <PosterComponent
         {config}
         bind:posterOpenState
         selectedJob={posterJob || undefined}
@@ -410,28 +419,30 @@
       />
     {/if}
 
-    <ModernCheatsheet
-      title={`${config.cheatsheetTitle} - ${optionsString}`}
-      bind:cheatsheetOpenState
-      timeline={config.timeline ?? []}
-      splitTimeline={config.splitTimeline ?? false}
-      useEvenTimelineSpacing={config.useEvenTimelineSpacing ?? false}
-      {stratName}
-      {stratState}
-      {setStratState}
-      {getStratMechs}
-      {individualStrat}
-      {spotlight}
-      {alignment}
-      {innerHeight}
-      {innerWidth}
-      tabTags={config.tabTags}
-      inProgressTabs={config.inProgressTabs}
-      role={normalizedRole}
-      fightKey={config.fightKey}
-      separateDescriptionAction={config.separateDescriptionAction}
-      mechToggles={(config.toggles ?? []).filter((t) => t.isMechToggle)}
-    />
+    {#if CheatsheetComponent && cheatsheetOpenState}
+      <CheatsheetComponent
+        title={`${config.cheatsheetTitle} - ${optionsString}`}
+        bind:cheatsheetOpenState
+        timeline={config.timeline ?? []}
+        splitTimeline={config.splitTimeline ?? false}
+        useEvenTimelineSpacing={config.useEvenTimelineSpacing ?? false}
+        {stratName}
+        {stratState}
+        {setStratState}
+        {getStratMechs}
+        {individualStrat}
+        {spotlight}
+        {alignment}
+        {innerHeight}
+        {innerWidth}
+        tabTags={config.tabTags}
+        inProgressTabs={config.inProgressTabs}
+        role={normalizedRole}
+        fightKey={config.fightKey}
+        separateDescriptionAction={config.separateDescriptionAction}
+        mechToggles={(config.toggles ?? []).filter((t) => t.isMechToggle)}
+      />
+    {/if}
 
     <ModernStratOverlay
       title={`${config.cheatsheetTitle} - ${optionsString}`}
@@ -480,25 +491,13 @@
       {mitJobNames}
       setMitJobNames={hasMitPlans ? (val) => (mitJobNames = val) : undefined}
       additionalResources={config.additionalResources}
-      onOpenCheatsheet={isCheatsheetEnabled ? () => (cheatsheetOpenState = true) : undefined}
-      onOpenPoster={config.posterLayout && config.posterEnabled
-        ? () => (posterOpenState = true)
-        : undefined}
+      onOpenCheatsheet={isCheatsheetEnabled ? openCheatsheet : undefined}
+      onOpenPoster={config.posterLayout && config.posterEnabled ? openPoster : undefined}
       tabTags={config.tabTags}
       {currentTab}
     />
 
-    {#if scrollY > 300}
-      <button
-        transition:fade={{ duration: 200 }}
-        onclick={scrollToTop}
-        id="btn-back-to-top"
-        class="fixed bottom-4 right-4 p-4 border text-foreground rounded-full shadow-lg z-40 bg-surface-1000 hover:bg-muted transition-colors"
-        aria-label="Back to top"
-      >
-        <ChevronUp size={24} />
-      </button>
-    {/if}
+    <BackToTop />
     <div class="container grow px-4 mx-auto mb-6 pt-6">
       {#if !role || !party || !stratName}
         <div
@@ -636,7 +635,7 @@
                       </button>
                     {:else}
                       <button
-                        onclick={() => (posterOpenState = true)}
+                        onclick={openPoster}
                         class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
                       >
                         <Image size={18} />Poster
@@ -644,7 +643,7 @@
                     {/if}
                   {/if}
                   <button
-                    onclick={() => (cheatsheetOpenState = true)}
+                    onclick={openCheatsheet}
                     class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
                     ><Fullscreen size={18} />Cheatsheet</button
                   >

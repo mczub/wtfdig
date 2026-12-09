@@ -2,15 +2,10 @@
 <script lang="ts">
   // @ts-nocheck
   import '../app.css';
-  import { Modal, ToastProvider } from '$lib/components/ui';
-  import { Button } from '$lib/components/ui/button';
-  import * as NavigationMenu from '$lib/components/ui/navigation-menu';
+  import { ToastProvider } from '$lib/components/ui';
   import * as Sidebar from '$lib/components/ui/sidebar';
-  import { useSidebar } from '$lib/components/ui/sidebar/index';
   import AppSidebar from '$lib/components/app-sidebar.svelte';
   import ThemeToggle from '$lib/components/theme-toggle.svelte';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import PanelLeftIcon from '@lucide/svelte/icons/panel-left';
   import Separator from '$lib/components/ui/separator/separator.svelte';
   import { base } from '$app/paths';
 
@@ -18,7 +13,6 @@
     children?: import('svelte').Snippet;
   }
   let { children }: Props = $props();
-  const sidebar = useSidebar();
 </script>
 
 <ToastProvider>
@@ -31,7 +25,13 @@
           <a
             href="{base}/"
             class="flex flex-row items-center text-2xl font-semibold my-4 md:my-0 justify-self-center gap-1"
-            >WTFDIG<img width="32px" src="{base}/wtfdig-small-800.png" alt="WTFDIG logo" /></a
+            >WTFDIG<img
+              width="32"
+              height="32"
+              decoding="async"
+              src="{base}/wtfdig-small-64.webp"
+              alt="WTFDIG logo"
+            /></a
           >
           <div class="flex items-center gap-3 justify-self-end">
             <ThemeToggle />

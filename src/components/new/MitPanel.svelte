@@ -138,7 +138,7 @@
 {/snippet}
 
 <aside
-  class="card border border-surface-700/50 bg-surface-900/30 backdrop-blur-sm rounded-md overflow-hidden flex flex-col min-h-0"
+  class="card border border-surface-700/50 bg-surface-900/90 rounded-md overflow-hidden flex flex-col min-h-0"
 >
   <div class="p-3 border-b border-surface-700/50">
     {#if popped}

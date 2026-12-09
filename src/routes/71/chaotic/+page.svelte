@@ -2,12 +2,12 @@
 <script lang="ts">
   // @ts-nocheck
   import { getContext } from 'svelte';
-  import { fade } from 'svelte/transition';
   import { formatRoleAbbreviation, type ToastLike } from '$lib/utils';
   import type { Alignment, Alliance, FightConfig, Role } from '$lib/types';
   import type { ChaoticStrat, ChaoticMechanicStrat, PlayerStrats } from './data';
   import { Accordion, Segment, Switch } from '$lib/components/ui';
-  import { ChevronUp, ExternalLink, Info, Link } from '@lucide/svelte';
+  import { ExternalLink, Info, Link } from '@lucide/svelte';
+  import BackToTop from '$lib/components/BackToTop.svelte';
   import ClassicFightStratControls from '../../../components/new/ClassicFightStratControls.svelte';
   import FightStratState from '../../../components/new/FightStratState.svelte';
 
@@ -113,19 +113,11 @@
     healerout: './strats/healerout/overall.png',
     idyll: './strats/idyll/overall.png'
   };
-
-  let scrollY = $state(0);
-
-  function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
 </script>
 
 <svelte:head>
   <title>WTFDIG!? {config.abbreviatedTitle ?? config.title}</title>
 </svelte:head>
-
-<svelte:window bind:scrollY />
 
 <FightStratState
   fightKey={config.fightKey}
@@ -151,17 +143,7 @@
     {@const playerStrat = getPlayerStrat(data.strats, stratName, alliance, normalizedRole, party)}
     {@const optionsString = getOptionsString(stratName, alliance, normalizedRole, party)}
 
-    {#if scrollY > 300}
-      <button
-        transition:fade={{ duration: 200 }}
-        onclick={scrollToTop}
-        id="btn-back-to-top"
-        class="fixed bottom-4 right-4 p-4 border text-foreground rounded-full shadow-lg z-40 bg-surface-1000 hover:bg-muted transition-colors"
-        aria-label="Back to top"
-      >
-        <ChevronUp size={24} />
-      </button>
-    {/if}
+    <BackToTop />
 
     <div class="container grow px-4 mx-auto mb-6">
       <div class="container">

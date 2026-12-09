@@ -42,6 +42,7 @@
   };
 
   const items = $derived.by<OverlayItem[]>(() => {
+    if (!isPopped) return [];
     const phases = typeof individualStrat === 'string' ? [] : individualStrat;
     const out: OverlayItem[] = [];
     for (const phase of phases) {

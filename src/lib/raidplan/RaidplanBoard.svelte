@@ -27,9 +27,11 @@
   import { onDestroy } from 'svelte';
   import {
     areImagesReady,
+    cancelCanvasPaint,
     collectStepImageUrls,
     drawBoardToCanvas,
     preloadImages,
+    scheduleCanvasPaint,
     stepHasText
   } from './canvas';
   import { CANVAS_H, CANVAS_W, canvasSizeForWidth, nodesForStep } from './render';
@@ -134,22 +136,25 @@
     const token = ++drawToken;
     const urls = collectStepImageUrls(currentView, assetUrl);
 
-    const paint = () => {
+    const enqueuePaint = () => {
       if (token !== drawToken) return;
-      drawBoardToCanvas(canvas, currentView, currentHighlight, assetUrl, width, height);
+      scheduleCanvasPaint(canvas, () => {
+        if (token !== drawToken) return;
+        drawBoardToCanvas(canvas, currentView, currentHighlight, assetUrl, width, height);
+      });
     };
 
     if (areImagesReady(urls)) {
-      paint();
+      enqueuePaint();
     } else {
-      preloadImages(urls).then(paint);
+      preloadImages(urls).then(enqueuePaint);
     }
 
     if (stepHasText(currentView)) {
       const pendingFonts = whenFontsReady();
       if (pendingFonts) {
         pendingFonts.then(() => {
-          if (token === drawToken && areImagesReady(urls)) paint();
+          if (token === drawToken && areImagesReady(urls)) enqueuePaint();
         });
       }
     }
@@ -158,6 +163,7 @@
   onDestroy(() => {
     drawToken++;
     if (canvasEl) {
+      cancelCanvasPaint(canvasEl);
       // Release the backing-store bitmap immediately rather than waiting for GC.
       canvasEl.width = 0;
       canvasEl.height = 0;

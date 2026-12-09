@@ -914,3 +914,45 @@ export function drawBoardToCanvas(
     drawSpotlights(ctx, view, highlight, width, height);
   }
 }
+
+// Frame-budgeted paint scheduler: when opening the cheatsheet (35-64 boards
+// entering the viewport at once), spread Canvas2D draws across rAF ticks so
+// mid-range/mobile devices stay responsive instead of stalling in one long task.
+const FRAME_BUDGET_MS = 8;
+const paintQueue = new Map<HTMLCanvasElement, () => void>();
+let paintRafId: number | undefined;
+
+function flushPaintQueue() {
+  paintRafId = undefined;
+  const start = performance.now();
+  while (paintQueue.size > 0) {
+    const entry = paintQueue.entries().next().value;
+    if (!entry) break;
+    const [canvas, fn] = entry;
+    paintQueue.delete(canvas);
+    fn();
+    if (performance.now() - start >= FRAME_BUDGET_MS) break;
+  }
+  if (paintQueue.size > 0) {
+    paintRafId = requestAnimationFrame(flushPaintQueue);
+  }
+}
+
+export function scheduleCanvasPaint(canvas: HTMLCanvasElement, fn: () => void) {
+  if (typeof requestAnimationFrame === 'undefined') {
+    fn();
+    return;
+  }
+  paintQueue.set(canvas, fn);
+  if (paintRafId === undefined) {
+    paintRafId = requestAnimationFrame(flushPaintQueue);
+  }
+}
+
+export function cancelCanvasPaint(canvas: HTMLCanvasElement) {
+  paintQueue.delete(canvas);
+  if (paintQueue.size === 0 && paintRafId !== undefined) {
+    cancelAnimationFrame(paintRafId);
+    paintRafId = undefined;
+  }
+}

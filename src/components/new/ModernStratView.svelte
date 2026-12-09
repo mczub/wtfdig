@@ -469,7 +469,7 @@
       </Collapsible.Root>
     {/if}
 
-    <div class="space-y-8 lg:space-y-12">
+    <div class="space-y-8 lg:space-y-12 mt-4">
       {#each activeStrat as phase, i (phase.phaseName + '-' + i)}
         {#if tabTags && tabTags[tab] && useMainPageTabs ? tabTags[tab].includes(phase.tag) : true}
           {#if phase?.mechs}
@@ -562,6 +562,8 @@
                           style:mask-image={spotlight && phase.mask}
                           src={phase.imageUrl}
                           alt={phase.phaseName}
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
                         />
                       {/if}
                       <div
@@ -723,6 +725,8 @@
                                       style:transform={tf || undefined}
                                       src={mech.imageUrl}
                                       alt={mech.mechanic}
+                                      loading={i === 0 ? 'eager' : 'lazy'}
+                                      decoding="async"
                                     />
                                     {#if spotlight && mechMask}
                                       <SpotlightOverlay mask={mechMask} />
@@ -748,6 +752,8 @@
                                       class="block rounded-sm max-w-full max-h-[350px]"
                                       src={mech.strats[0].imageUrl}
                                       alt={`${mech.mechanic} strategy`}
+                                      loading={i === 0 ? 'eager' : 'lazy'}
+                                      decoding="async"
                                     />
                                     {#if spotlight && mech.strats[0]?.mask}
                                       <SpotlightOverlay mask={mech.strats[0].mask} />
@@ -858,6 +864,8 @@
                             class="max-h-[500px] block"
                             src={phase.imageUrl}
                             alt={phase.phaseName}
+                            loading={i === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
                           />
                           {#if spotlight && phase.mask}
                             <SpotlightOverlay mask={phase.mask} />

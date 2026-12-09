@@ -161,14 +161,13 @@
     userExpandedManually = !isCollapsed;
   }
 
+  let navHeight = 0;
+
   // Check if nav would be multi-row (content wraps)
-  // Using width-based heuristic - at wider screens content fits in one row
   function checkMultiRow() {
-    // Content wraps at widths below ~1440px typically, or always consider it multi-row
-    // since the collapsed view is useful even on wide screens for cleaner look
-    //isMultiRow = true; // Always collapse when sticky - user can expand if needed
-    if (!isCollapsed) {
-      isMultiRow = navElement.getBoundingClientRect().height > 60;
+    if (!isCollapsed && navElement) {
+      const h = navHeight || navElement.getBoundingClientRect().height;
+      isMultiRow = h > 60;
     }
   }
 
@@ -178,7 +177,8 @@
     if (!browser || !navElement) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(([entry]) => {
-      root.style.setProperty('--sticky-header-h', `${entry.contentRect.height}px`);
+      navHeight = entry.contentRect.height;
+      root.style.setProperty('--sticky-header-h', `${navHeight}px`);
     });
     observer.observe(navElement);
     return () => {
@@ -248,7 +248,7 @@
       const headerHeight = navNaturalTop;
       const expandPoint = Math.max(0, stickyThreshold - headerHeight);
 
-      if (!isCollapsed && navElement.getBoundingClientRect().height > 60) {
+      if (!isCollapsed && (navHeight || navElement.offsetHeight) > 60) {
         // Currently expanded - check if we should collapse
         if (scrollY >= collapsePoint && !userExpandedManually) {
           isSticky = true;
@@ -348,7 +348,7 @@
 
 <div
   bind:this={navElement}
-  class="z-10 w-full bg-surface-100-900 border-b border-surface-200-800 shadow-md backdrop-blur-md bg-opacity-90 relative lg:sticky lg:top-0 transition-[height,padding] duration-300 overflow-hidden"
+  class="z-10 w-full bg-surface-100-900 border-b border-surface-200-800 shadow-md relative lg:sticky lg:top-0 transition-[height,padding] duration-300 overflow-hidden"
 >
   <div class="container mx-auto px-4 py-2 relative">
     <!-- Collapsed View (shown when sticky and collapsed) -->
