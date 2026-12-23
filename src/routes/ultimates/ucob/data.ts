@@ -893,13 +893,13 @@ const allP4: PhaseStrats[] = [
           {
             role: 'Healer',
             party: 1,
-            description: 'Spread towards East',
+            description: 'Spread towards West',
             imageUrl: './ucob/adds-11.webp'
           },
           {
             role: 'Healer',
             party: 2,
-            description: 'Spread towards West',
+            description: 'Spread towards East',
             imageUrl: './ucob/adds-11.webp'
           },
           {
@@ -1031,5 +1031,6 @@ export const ucobFightConfig: FightConfig = {
   defaultStratName: 'naur',
   timeline: [],
   posterEnabled: true,
+  cheatsheetBuilderUrl: '/ultimates/ucob/cheatsheet',
   posterLayout: ucobPosterLayout
 };

@@ -158,6 +158,8 @@ export interface FightConfig {
   useEvenTimelineSpacing?: boolean;
   posterLayout?: PosterLayout;
   posterEnabled?: boolean;
+  /** Path of this fight's customizable cheatsheet page, e.g. '/ultimates/ucob/cheatsheet'. */
+  cheatsheetBuilderUrl?: string;
   /** Custom role selector options. When set, replaces the default 4-role + 2-group selector. */
   roleOptions?: FightRoleOption[];
   additionalResources?: {

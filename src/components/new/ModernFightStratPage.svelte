@@ -1,6 +1,8 @@
 <script lang="ts">
   import { getContext, onMount, onDestroy } from 'svelte';
   import { browser } from '$app/environment';
+  import { goto } from '$app/navigation';
+  import { base } from '$app/paths';
   import { fade } from 'svelte/transition';
   import type { ToastLike } from '$lib/utils';
   import { startSolitaireEffect, stopSolitaireEffect } from '$lib/solitaire';
@@ -287,6 +289,18 @@
 
   let cheatsheetOpenState = $state(false);
   let posterOpenState = $state(false);
+
+  // Fights with a customizable cheatsheet page use it in place of the poster and old cheatsheet.
+  const onOpenCheatsheet = $derived.by(() => {
+    const builderUrl = config.cheatsheetBuilderUrl;
+    if (builderUrl) return () => goto(`${base}${builderUrl}`);
+    return isCheatsheetEnabled ? () => (cheatsheetOpenState = true) : undefined;
+  });
+  const onOpenPoster = $derived(
+    config.posterLayout && config.posterEnabled && !config.cheatsheetBuilderUrl
+      ? () => (posterOpenState = true)
+      : undefined
+  );
   // Mit panel: open state, plan and job (per role) are persisted per fight.
   function loadMitSetting(key: string) {
     return browser ? localStorage.getItem(`${config.fightKey}-${key}`) : null;
@@ -480,10 +494,8 @@
       {mitJobNames}
       setMitJobNames={hasMitPlans ? (val) => (mitJobNames = val) : undefined}
       additionalResources={config.additionalResources}
-      onOpenCheatsheet={isCheatsheetEnabled ? () => (cheatsheetOpenState = true) : undefined}
-      onOpenPoster={config.posterLayout && config.posterEnabled
-        ? () => (posterOpenState = true)
-        : undefined}
+      {onOpenCheatsheet}
+      {onOpenPoster}
       tabTags={config.tabTags}
       {currentTab}
     />
@@ -625,29 +637,40 @@
                       ><Grid3x3 size={18} />Strategy Board<ExternalLink size={16} /></button
                     >
                   {/if}
-                  {#if config.posterLayout && config.posterEnabled}
-                    {#if posterOverlayIsPopped}
-                      <button
-                        onclick={() => posterOverlayPopIn()}
-                        class="btn preset-filled-primary-500 border border-primary-300 shadow-lg shadow-primary-500/40 font-semibold ring-2 ring-primary-400/60 transition-colors flex-1 lg:flex-none"
-                        title="Close poster overlay"
-                      >
-                        <PictureInPicture size={18} />Restore Poster
-                      </button>
-                    {:else}
-                      <button
-                        onclick={() => (posterOpenState = true)}
-                        class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
-                      >
-                        <Image size={18} />Poster
-                      </button>
+                  {#if config.cheatsheetBuilderUrl}
+                    <a
+                      href="{base}{config.cheatsheetBuilderUrl}"
+                      class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
+                      ><Fullscreen size={18} />Cheatsheet<span
+                        class="rounded-full border border-current px-1.5 py-0.5 text-[10px] leading-none font-semibold"
+                        >Beta</span
+                      ></a
+                    >
+                  {:else}
+                    {#if config.posterLayout && config.posterEnabled}
+                      {#if posterOverlayIsPopped}
+                        <button
+                          onclick={() => posterOverlayPopIn()}
+                          class="btn preset-filled-primary-500 border border-primary-300 shadow-lg shadow-primary-500/40 font-semibold ring-2 ring-primary-400/60 transition-colors flex-1 lg:flex-none"
+                          title="Close poster overlay"
+                        >
+                          <PictureInPicture size={18} />Restore Poster
+                        </button>
+                      {:else}
+                        <button
+                          onclick={() => (posterOpenState = true)}
+                          class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
+                        >
+                          <Image size={18} />Poster
+                        </button>
+                      {/if}
                     {/if}
+                    <button
+                      onclick={() => (cheatsheetOpenState = true)}
+                      class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
+                      ><Fullscreen size={18} />Cheatsheet</button
+                    >
                   {/if}
-                  <button
-                    onclick={() => (cheatsheetOpenState = true)}
-                    class="btn preset-tonal-secondary border border-secondary-500/50 hover:border-secondary-500 transition-colors flex-1 lg:flex-none"
-                    ><Fullscreen size={18} />Cheatsheet</button
-                  >
                   {#if overlayIsSupported}
                     <button
                       onclick={() => (overlayIsPopped ? overlayPopIn() : overlayPopOut())}
